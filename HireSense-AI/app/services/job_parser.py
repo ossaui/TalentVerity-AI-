@@ -1,54 +1,16 @@
-import re
+"""Compatibility adapter for job description parser delegating to talentverity_core."""
 
 from app.models.schemas import JobProfile
-from app.services.cleaner import clean_text
-from app.services.skills import extract_skills
-
-EDUCATION_TERMS = [
-    "bachelor",
-    "master",
-    "phd",
-    "degree",
-    "computer science",
-    "engineering",
-    "statistics",
-    "mathematics",
-]
+from talentverity_core.parsing.job_parser import parse_job_description as core_parse_job_description
 
 
 def parse_job_description(title: str, description: str) -> JobProfile:
-    text = clean_text(description)
-    skills = extract_skills(text)
-    preferred = _extract_preferred_skills(text, skills)
-    required = [skill for skill in skills if skill not in preferred]
-
+    core_job = core_parse_job_description(title, description)
     return JobProfile(
-        title=title.strip() or "Untitled Role",
-        required_skills=required,
-        preferred_skills=preferred,
-        education=_extract_education(text),
-        min_years_experience=_extract_years(text),
-        raw_text=text,
+        title=core_job.title,
+        required_skills=core_job.required_skills,
+        preferred_skills=core_job.preferred_skills,
+        education=core_job.education,
+        min_years_experience=core_job.min_years_experience,
+        raw_text=core_job.raw_text,
     )
-
-
-def _extract_preferred_skills(text: str, skills: list[str]) -> list[str]:
-    preferred_window = re.findall(
-        r"(?:preferred|nice to have|good to have|bonus)(.{0,180})",
-        text,
-        flags=re.IGNORECASE | re.DOTALL,
-    )
-    preferred_text = " ".join(preferred_window)
-    return [skill for skill in skills if skill.lower() in preferred_text.lower()]
-
-
-def _extract_education(text: str) -> list[str]:
-    lower = text.lower()
-    return sorted({term.title() for term in EDUCATION_TERMS if term in lower})
-
-
-def _extract_years(text: str) -> int:
-    matches = re.findall(r"(\d+)\+?\s*(?:years|yrs)\b", text, flags=re.IGNORECASE)
-    if not matches:
-        return 0
-    return max(int(match) for match in matches)
