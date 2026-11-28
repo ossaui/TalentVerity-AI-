@@ -1170,6 +1170,28 @@ def get_career_opportunities(
     return results
 
 
+def _compute_experience_distribution(docs: list) -> list[dict[str, Any]]:
+    """Estimate experience level distribution from resume text patterns."""
+    import re
+    ranges = {"0 - 2 years": 0, "3 - 5 years": 0, "6 - 8 years": 0, "9+ years": 0}
+    for d in docs:
+        text = (d.raw_text or "").lower()
+        years = []
+        for m in re.findall(r"(\d+)\+?\s*(?:years?|yrs?)\s+(?:of\s+)?experience", text):
+            years.append(int(m))
+        yr = max(years) if years else 0
+        if yr >= 9:
+            ranges["9+ years"] += 1
+        elif yr >= 6:
+            ranges["6 - 8 years"] += 1
+        elif yr >= 3:
+            ranges["3 - 5 years"] += 1
+        else:
+            ranges["0 - 2 years"] += 1
+    total = sum(ranges.values()) or 1
+    return [{"range": r, "pct": round(c / total * 100)} for r, c in ranges.items()]
+
+
 @v2_router.get("/market/analytics")
 def get_market_analytics(
     workspace_id: str = "default",
@@ -1200,6 +1222,7 @@ def get_market_analytics(
         "total_documents_analyzed": total_docs,
         "is_empty": total_docs == 0,
         "dynamic_skills": dynamic_skills,
+        "experience_distribution": _compute_experience_distribution(docs) if total_docs > 0 else None,
         "benchmark_sample_size": 250,
         "benchmark_skills": [
             {"skill": "Python", "freq": 94, "category": "Languages"},
