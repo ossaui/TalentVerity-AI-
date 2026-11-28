@@ -143,7 +143,7 @@ export const ResumeIntelligencePage: React.FC<ResumeIntelligencePageProps> = ({ 
     setIsLoading(true);
     setAnalysisError(null);
     try {
-      const results = await analyzeResumesAPI(jobDescription, jobTitle, files);
+      const results = await analyzeResumesAPI(jobDescription, jobTitle, files, workspaceId);
       const newAnalysis = {
         name: `Analysis: ${jobTitle}`,
         jobTitle,

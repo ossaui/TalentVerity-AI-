@@ -126,8 +126,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     setActiveWorkspaceState({ id: "default", name: "Default Workspace", is_default: true });
     localStorage.removeItem("talentverity_jwt");
+    localStorage.removeItem("talentverity_token");
     localStorage.removeItem("talentverity_user");
     localStorage.removeItem("talentverity_workspace");
+    sessionStorage.removeItem("talentverity_active_analysis");
   };
 
   const setActiveWorkspace = (ws: WorkspaceSummary) => {
