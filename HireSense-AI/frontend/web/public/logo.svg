@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 48" fill="none">
+  <!-- TalentVerity Monogram Badge -->
+  <rect width="44" height="44" x="2" y="2" rx="10" fill="#142B4A"/>
+  <!-- Geometric T & Verification Checkmark -->
+  <path d="M12 14h24v6H27v16h-6V20H12v-6z" fill="#F8F7F2"/>
+  <path d="M25 24l5 5 10-11" stroke="#287A58" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Wordmark -->
+  <text x="56" y="27" fill="#142B4A" font-family="Inter, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.5">TalentVerity</text>
+  <text x="174" y="27" fill="#24476B" font-family="Inter, sans-serif" font-size="20" font-weight="300">AI</text>
+  <text x="56" y="39" fill="#8492A6" font-family="Inter, sans-serif" font-size="9" font-weight="600" letter-spacing="1.5">INTELLIGENCE, VERIFIED.</text>
+</svg>

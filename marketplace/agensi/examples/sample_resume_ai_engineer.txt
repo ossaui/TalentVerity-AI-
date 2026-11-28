@@ -1,0 +1,32 @@
+Ambar Gurav
+ambar@example.com | +91 9876543210 | Goa, India
+LinkedIn: linkedin.com/in/ambargurav | GitHub: github.com/ossaui
+
+SUMMARY
+Senior AI Systems Engineer with 4+ years of experience designing Agentic RAG platforms, scalable FastAPI services, and production ML pipelines.
+
+SKILLS
+- Programming: Python, SQL, C++, TypeScript, Bash
+- AI & NLP: PyTorch, Scikit-learn, Transformers, RAG, LangGraph, BM25, FAISS
+- Cloud & DevOps: AWS, Docker, Kubernetes, CI/CD, Linux, PostgreSQL, Redis
+- Frameworks: FastAPI, SQLAlchemy, Pydantic, Streamlit, React
+
+EXPERIENCE
+Senior AI Engineer | TechVerity Systems (2023 - Present)
+- Designed and deployed hybrid RAG platform combining BM25 and dense embeddings with Reciprocal Rank Fusion, reducing retrieval latency to <45ms.
+- Built high-concurrency FastAPI microservices deployed on AWS EKS serving 15,000+ daily requests.
+- Integrated automated citation verification pipeline eliminating 98% of hallucinated references.
+
+Machine Learning Developer | DataSphere Innovations (2021 - 2023)
+- Implemented real-time transaction scoring models using XGBoost, processing 2M+ records daily.
+- Automated ETL and data cleaning pipelines with Airflow and PostgreSQL.
+
+PROJECTS
+TalentVerity AI — Enterprise Talent Intelligence Platform (2026)
+- Built an open-source Agentic Hybrid RAG system featuring domain-aware chunking, intent routing, and verification matrices.
+
+EDUCATION
+Bachelor of Engineering in Computer Science | Goa University (2017 - 2021)
+
+CERTIFICATIONS
+- AWS Certified Solutions Architect – Associate

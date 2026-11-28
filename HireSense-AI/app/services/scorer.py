@@ -1,13 +1,9 @@
-from app.models.schemas import JobProfile, ResumeProfile, ScoreBreakdown
+"""Compatibility adapter for scoring delegating to talentverity_core."""
 
-WEIGHTS = {
-    "skills_match": 0.40,
-    "experience": 0.20,
-    "education": 0.10,
-    "projects": 0.15,
-    "formatting": 0.10,
-    "certifications": 0.05,
-}
+from app.models.schemas import JobProfile, ResumeProfile, ScoreBreakdown
+from talentverity_core.scoring.ats_scorer import WEIGHTS as CORE_WEIGHTS, score_candidate as core_score_candidate
+
+WEIGHTS = CORE_WEIGHTS
 
 
 def score_candidate(
@@ -16,78 +12,38 @@ def score_candidate(
     matched_skills: list[str],
     semantic_score: float,
 ) -> ScoreBreakdown:
-    skills_score = _ratio(len(matched_skills), len(job.required_skills))
-    experience_score = _experience_score(resume, job)
-    education_score = _education_score(resume, job)
-    projects_score = 100.0 if resume.projects else 50.0 if _mentions_project(resume.raw_text) else 0.0
-    formatting_score = _formatting_score(resume.raw_text)
-    certifications_score = 100.0 if resume.certifications else 50.0 if _mentions_certification(resume.raw_text) else 0.0
+    from talentverity_core.models import JobProfile as CoreJobProfile, ResumeProfile as CoreResumeProfile
 
-    weighted_total = (
-        skills_score * WEIGHTS["skills_match"]
-        + experience_score * WEIGHTS["experience"]
-        + education_score * WEIGHTS["education"]
-        + projects_score * WEIGHTS["projects"]
-        + formatting_score * WEIGHTS["formatting"]
-        + certifications_score * WEIGHTS["certifications"]
+    c_resume = CoreResumeProfile(
+        name=resume.name,
+        email=resume.email,
+        phone=resume.phone,
+        education=resume.education,
+        skills=resume.skills,
+        experience=resume.experience,
+        projects=resume.projects,
+        certifications=resume.certifications,
+        raw_text=resume.raw_text,
     )
-    final_score = (weighted_total * 0.70) + (semantic_score * 0.30)
+    c_job = CoreJobProfile(
+        title=job.title,
+        required_skills=job.required_skills,
+        preferred_skills=job.preferred_skills,
+        education=job.education,
+        min_years_experience=job.min_years_experience,
+        raw_text=job.raw_text,
+    )
+
+    core_score = core_score_candidate(c_resume, c_job, matched_skills, semantic_score)
 
     return ScoreBreakdown(
-        skills_match=round(skills_score, 2),
-        experience=round(experience_score, 2),
-        education=round(education_score, 2),
-        projects=round(projects_score, 2),
-        formatting=round(formatting_score, 2),
-        certifications=round(certifications_score, 2),
-        weighted_total=round(weighted_total, 2),
-        semantic_score=round(semantic_score, 2),
-        final_score=round(final_score, 2),
+        skills_match=core_score.skills_match,
+        experience=core_score.experience,
+        education=core_score.education,
+        projects=core_score.projects,
+        formatting=core_score.formatting,
+        certifications=core_score.certifications,
+        weighted_total=core_score.weighted_total,
+        semantic_score=core_score.semantic_score,
+        final_score=core_score.final_score,
     )
-
-
-def _ratio(part: int, whole: int) -> float:
-    if whole <= 0:
-        return 100.0
-    return min(part / whole, 1.0) * 100
-
-
-def _experience_score(resume: ResumeProfile, job: JobProfile) -> float:
-    if job.min_years_experience <= 0:
-        return 100.0
-
-    resume_years = _extract_resume_years(resume.raw_text)
-    return _ratio(resume_years, job.min_years_experience)
-
-
-def _education_score(resume: ResumeProfile, job: JobProfile) -> float:
-    if not job.education:
-        return 100.0
-
-    text = " ".join(resume.education + [resume.raw_text]).lower()
-    matches = sum(1 for item in job.education if item.lower() in text)
-    return _ratio(matches, len(job.education))
-
-
-def _formatting_score(text: str) -> float:
-    required_markers = ["skills", "experience", "education"]
-    lower = text.lower()
-    marker_score = _ratio(sum(marker in lower for marker in required_markers), len(required_markers))
-    length_score = 100.0 if 800 <= len(text) <= 8000 else 65.0
-    return (marker_score * 0.7) + (length_score * 0.3)
-
-
-def _extract_resume_years(text: str) -> int:
-    import re
-
-    matches = re.findall(r"(\d+)\+?\s*(?:years|yrs)\b", text, flags=re.IGNORECASE)
-    return max((int(match) for match in matches), default=0)
-
-
-def _mentions_project(text: str) -> bool:
-    return "project" in text.lower()
-
-
-def _mentions_certification(text: str) -> bool:
-    lower = text.lower()
-    return "certification" in lower or "certified" in lower

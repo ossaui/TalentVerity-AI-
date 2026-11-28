@@ -1,0 +1,22 @@
+Job Title: Principal AI & RAG Architect
+Location: Remote / Bengaluru, India
+Experience Required: 4+ years
+
+ABOUT THE ROLE
+We are seeking an experienced Principal AI Architect to lead the design and deployment of enterprise Agentic RAG and document intelligence applications.
+
+REQUIRED QUALIFICATIONS
+- Strong proficiency in Python, FastAPI, and asynchronous backend development.
+- Hands-on expertise building Hybrid RAG systems using BM25, dense embeddings, and rerankers.
+- Demonstrated production experience with AWS cloud infrastructure, Docker, and Kubernetes.
+- Solid background in SQL, PostgreSQL, and scalable data models.
+- Bachelor's or Master's degree in Computer Science, Engineering, or related technical field.
+
+PREFERRED QUALIFICATIONS
+- Experience with C++, TypeScript, or modern web frameworks.
+- Familiarity with Model Context Protocol (MCP) and agentic frameworks (LangGraph, AutoGen).
+
+KEY RESPONSIBILITIES
+- Lead the architectural evolution of core retrieval and evidence verification pipelines.
+- Mentor engineering teams on production MLOps and CPU-optimized inference.
+- Collaborate with product teams to translate complex AI research into commercial SaaS features.

@@ -1,0 +1,34 @@
+{
+  "timestamp": "2026-11-28T11:59:29Z",
+  "total_queries": 100,
+  "hardware": "AMD Ryzen 5 5625U (6 Cores / 12 Threads) CPU",
+  "results": {
+    "BM25_Lexical": {
+      "precision_at_5": 0.26,
+      "recall_at_5": 0.833,
+      "mrr": 0.787,
+      "ndcg_at_5": 0.794,
+      "correct_abstention_rate": 1.0,
+      "mean_latency_ms": 0.07,
+      "p95_latency_ms": 0.11
+    },
+    "Dense_Semantic": {
+      "precision_at_5": 0.264,
+      "recall_at_5": 0.833,
+      "mrr": 0.783,
+      "ndcg_at_5": 0.797,
+      "correct_abstention_rate": 1.0,
+      "mean_latency_ms": 0.8,
+      "p95_latency_ms": 1.03
+    },
+    "Hybrid_RRF": {
+      "precision_at_5": 0.278,
+      "recall_at_5": 0.844,
+      "mrr": 0.791,
+      "ndcg_at_5": 0.804,
+      "correct_abstention_rate": 0.1,
+      "mean_latency_ms": 0.89,
+      "p95_latency_ms": 1.19
+    }
+  }
+}

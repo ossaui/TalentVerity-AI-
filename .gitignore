@@ -1,0 +1,39 @@
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+
+# IDE and Editor configs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node / Frontend dependencies
+node_modules/
+**/node_modules/
+
+# Python cache and temporary files
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local environment files
+.env
+.env.local
+
+# Local databases
+*.db
+*.sqlite3
+*.db-journal
+
+# Operating system files
+.DS_Store
+Thumbs.db

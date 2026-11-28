@@ -1,0 +1,930 @@
+[
+  {
+    "id": "q_001",
+    "query": "Python backend programming with async/await",
+    "expected_keywords": [
+      "python"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_002",
+    "query": "SQL relational queries, joins, and indexing",
+    "expected_keywords": [
+      "sql"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_003",
+    "query": "C++ systems development and memory management",
+    "expected_keywords": [
+      "c++"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_004",
+    "query": "C# and .NET framework integration",
+    "expected_keywords": [
+      ".net",
+      "c#"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_005",
+    "query": "TypeScript frontend and full-stack development",
+    "expected_keywords": [
+      "typescript"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_006",
+    "query": "FastAPI RESTful web service architecture",
+    "expected_keywords": [
+      "fastapi"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_007",
+    "query": "Docker containerization and image optimization",
+    "expected_keywords": [
+      "docker"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_008",
+    "query": "Kubernetes pod orchestration and deployment",
+    "expected_keywords": [
+      "kubernetes"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_009",
+    "query": "AWS cloud infrastructure and managed services",
+    "expected_keywords": [
+      "aws"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_010",
+    "query": "PyTorch neural network development and training",
+    "expected_keywords": [
+      "pytorch"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_011",
+    "query": "Scikit-learn classification, regression, clustering",
+    "expected_keywords": [
+      "scikit-learn"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_012",
+    "query": "Natural Language Processing, tokenization, embeddings",
+    "expected_keywords": [
+      "nlp"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_013",
+    "query": "Large Language Model RAG pipeline engineering",
+    "expected_keywords": [
+      "rag",
+      "llm"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_014",
+    "query": "PostgreSQL transactional database administration",
+    "expected_keywords": [
+      "postgresql"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_015",
+    "query": "MongoDB NoSQL document store integration",
+    "expected_keywords": [
+      "mongodb"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_016",
+    "query": "Redis in-memory caching and session state",
+    "expected_keywords": [
+      "redis"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_017",
+    "query": "Apache Airflow workflow orchestration and DAGs",
+    "expected_keywords": [
+      "airflow"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_018",
+    "query": "Apache Spark distributed big data processing",
+    "expected_keywords": [
+      "spark"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_019",
+    "query": "CI/CD automated continuous integration pipelines",
+    "expected_keywords": [
+      "ci/cd"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_020",
+    "query": "Git version control and collaborative branching",
+    "expected_keywords": [
+      "git"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_021",
+    "query": "XGBoost gradient boosting decision trees",
+    "expected_keywords": [
+      "xgboost"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_022",
+    "query": "Data cleaning, normalization, feature scaling",
+    "expected_keywords": [
+      "data cleaning"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_023",
+    "query": "Feature engineering for predictive tabular models",
+    "expected_keywords": [
+      "feature engineering"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_024",
+    "query": "Model deployment and serving endpoints",
+    "expected_keywords": [
+      "model deployment"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_025",
+    "query": "MLOps pipeline monitoring and drift tracking",
+    "expected_keywords": [
+      "mlops"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_026",
+    "query": "Pandas dataframe manipulation and aggregation",
+    "expected_keywords": [
+      "pandas"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_027",
+    "query": "NumPy vectorized array operations and math",
+    "expected_keywords": [
+      "numpy"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_028",
+    "query": "Tableau business intelligence visual dashboards",
+    "expected_keywords": [
+      "tableau"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_029",
+    "query": "Power BI reporting and KPI metrics visualization",
+    "expected_keywords": [
+      "power bi"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_030",
+    "query": "Linux server administration and bash scripting",
+    "expected_keywords": [
+      "linux"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_031",
+    "query": "TalentVerity AI talent intelligence architecture",
+    "expected_keywords": [
+      "talentverity ai"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_032",
+    "query": "Hybrid RAG engine combining BM25 and vector search",
+    "expected_keywords": [
+      "hybrid rag",
+      "bm25"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_033",
+    "query": "Reciprocal Rank Fusion k=60 search ranking",
+    "expected_keywords": [
+      "reciprocal rank fusion",
+      "rrf"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_034",
+    "query": "Deterministic citation verification without hallucination",
+    "expected_keywords": [
+      "citation",
+      "verification"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_035",
+    "query": "Real-time credit card transaction fraud detection",
+    "expected_keywords": [
+      "fraud detection"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_036",
+    "query": "Kafka streaming event bus for machine learning",
+    "expected_keywords": [
+      "kafka"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_037",
+    "query": "Domain-aware chunking preserving project integrity",
+    "expected_keywords": [
+      "chunking",
+      "project"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_038",
+    "query": "Agentic intent routing and query decomposition",
+    "expected_keywords": [
+      "intent routing",
+      "agentic"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_039",
+    "query": "FastAPI microservices serving 15,000+ daily requests",
+    "expected_keywords": [
+      "fastapi",
+      "15,000"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_040",
+    "query": "Sub-45ms retrieval latency on AMD Ryzen CPU hardware",
+    "expected_keywords": [
+      "45ms",
+      "latency"
+    ],
+    "target_section": "Projects",
+    "is_answerable": true
+  },
+  {
+    "id": "q_041",
+    "query": "Senior AI Systems Engineer role and tenure",
+    "expected_keywords": [
+      "senior ai engineer",
+      "techverity"
+    ],
+    "target_section": "Experience",
+    "is_answerable": true
+  },
+  {
+    "id": "q_042",
+    "query": "AWS EKS containerized deployment at scale",
+    "expected_keywords": [
+      "aws eks",
+      "kubernetes"
+    ],
+    "target_section": "Experience",
+    "is_answerable": true
+  },
+  {
+    "id": "q_043",
+    "query": "Airflow ETL pipeline development for analytics",
+    "expected_keywords": [
+      "airflow",
+      "etl"
+    ],
+    "target_section": "Experience",
+    "is_answerable": true
+  },
+  {
+    "id": "q_044",
+    "query": "Machine Learning Developer at DataSphere",
+    "expected_keywords": [
+      "datasphere",
+      "machine learning"
+    ],
+    "target_section": "Experience",
+    "is_answerable": true
+  },
+  {
+    "id": "q_045",
+    "query": "High concurrency asynchronous microservices",
+    "expected_keywords": [
+      "high-concurrency",
+      "fastapi"
+    ],
+    "target_section": "Experience",
+    "is_answerable": true
+  },
+  {
+    "id": "q_046",
+    "query": "2M+ transaction records processed daily",
+    "expected_keywords": [
+      "2m+",
+      "transaction"
+    ],
+    "target_section": "Experience",
+    "is_answerable": true
+  },
+  {
+    "id": "q_047",
+    "query": "Reduced retrieval latency to less than 45ms",
+    "expected_keywords": [
+      "latency",
+      "45ms"
+    ],
+    "target_section": "Experience",
+    "is_answerable": true
+  },
+  {
+    "id": "q_048",
+    "query": "Eliminated 98% of hallucinated references",
+    "expected_keywords": [
+      "98%",
+      "hallucinated"
+    ],
+    "target_section": "Experience",
+    "is_answerable": true
+  },
+  {
+    "id": "q_049",
+    "query": "Goa, India based software engineering experience",
+    "expected_keywords": [
+      "goa",
+      "india"
+    ],
+    "target_section": "Summary",
+    "is_answerable": true
+  },
+  {
+    "id": "q_050",
+    "query": "Technical trade-off evaluation in production",
+    "expected_keywords": [
+      "trade-offs",
+      "production"
+    ],
+    "target_section": "Experience",
+    "is_answerable": true
+  },
+  {
+    "id": "q_051",
+    "query": "Bachelor of Engineering in Computer Science degree",
+    "expected_keywords": [
+      "bachelor",
+      "computer science"
+    ],
+    "target_section": "Education",
+    "is_answerable": true
+  },
+  {
+    "id": "q_052",
+    "query": "Goa University academic credentials and coursework",
+    "expected_keywords": [
+      "goa university"
+    ],
+    "target_section": "Education",
+    "is_answerable": true
+  },
+  {
+    "id": "q_053",
+    "query": "AWS Certified Solutions Architect Associate",
+    "expected_keywords": [
+      "aws certified",
+      "solutions architect"
+    ],
+    "target_section": "Certifications",
+    "is_answerable": true
+  },
+  {
+    "id": "q_054",
+    "query": "2017 to 2021 undergraduate engineering education",
+    "expected_keywords": [
+      "2017",
+      "2021"
+    ],
+    "target_section": "Education",
+    "is_answerable": true
+  },
+  {
+    "id": "q_055",
+    "query": "Computer Science degree with engineering background",
+    "expected_keywords": [
+      "computer science",
+      "engineering"
+    ],
+    "target_section": "Education",
+    "is_answerable": true
+  },
+  {
+    "id": "q_056",
+    "query": "Candidate secret national security clearance level",
+    "expected_keywords": [
+      "clearance",
+      "secret"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_057",
+    "query": "Candidate high school graduation details and grade point",
+    "expected_keywords": [
+      "high school"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_058",
+    "query": "Candidate experience with quantum computing algorithms",
+    "expected_keywords": [
+      "quantum"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_059",
+    "query": "Candidate driver license number and vehicle registration",
+    "expected_keywords": [
+      "license number"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_060",
+    "query": "Candidate marital status and family background",
+    "expected_keywords": [
+      "marital",
+      "family"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_061",
+    "query": "Candidate experience with COBOL legacy banking systems",
+    "expected_keywords": [
+      "cobol"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_062",
+    "query": "Candidate experience managing a team of 100 direct reports",
+    "expected_keywords": [
+      "100 direct reports"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_063",
+    "query": "Candidate publications in Nature or Science journals",
+    "expected_keywords": [
+      "nature",
+      "science journal"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_064",
+    "query": "Candidate experience with Solidity blockchain smart contracts",
+    "expected_keywords": [
+      "solidity"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_065",
+    "query": "Candidate compensation history and target base salary",
+    "expected_keywords": [
+      "salary history"
+    ],
+    "target_section": "NONE",
+    "is_answerable": false
+  },
+  {
+    "id": "q_066",
+    "query": "Documented evidence for: FastAPI RESTful web service architecture",
+    "expected_keywords": [
+      "fastapi"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_067",
+    "query": "Documented evidence for: Docker containerization and image optimization",
+    "expected_keywords": [
+      "docker"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_068",
+    "query": "Documented evidence for: Kubernetes pod orchestration and deployment",
+    "expected_keywords": [
+      "kubernetes"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_069",
+    "query": "Documented evidence for: AWS cloud infrastructure and managed services",
+    "expected_keywords": [
+      "aws"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_070",
+    "query": "Documented evidence for: PyTorch neural network development and training",
+    "expected_keywords": [
+      "pytorch"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_071",
+    "query": "Documented evidence for: Scikit-learn classification, regression, clustering",
+    "expected_keywords": [
+      "scikit-learn"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_072",
+    "query": "Documented evidence for: Natural Language Processing, tokenization, embeddings",
+    "expected_keywords": [
+      "nlp"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_073",
+    "query": "Documented evidence for: Large Language Model RAG pipeline engineering",
+    "expected_keywords": [
+      "rag",
+      "llm"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_074",
+    "query": "Documented evidence for: PostgreSQL transactional database administration",
+    "expected_keywords": [
+      "postgresql"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_075",
+    "query": "Documented evidence for: MongoDB NoSQL document store integration",
+    "expected_keywords": [
+      "mongodb"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_076",
+    "query": "Documented evidence for: Redis in-memory caching and session state",
+    "expected_keywords": [
+      "redis"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_077",
+    "query": "Documented evidence for: Apache Airflow workflow orchestration and DAGs",
+    "expected_keywords": [
+      "airflow"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_078",
+    "query": "Documented evidence for: Apache Spark distributed big data processing",
+    "expected_keywords": [
+      "spark"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_079",
+    "query": "Documented evidence for: CI/CD automated continuous integration pipelines",
+    "expected_keywords": [
+      "ci/cd"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_080",
+    "query": "Documented evidence for: Git version control and collaborative branching",
+    "expected_keywords": [
+      "git"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_081",
+    "query": "Documented evidence for: XGBoost gradient boosting decision trees",
+    "expected_keywords": [
+      "xgboost"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_082",
+    "query": "Documented evidence for: Data cleaning, normalization, feature scaling",
+    "expected_keywords": [
+      "data cleaning"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_083",
+    "query": "Documented evidence for: Feature engineering for predictive tabular models",
+    "expected_keywords": [
+      "feature engineering"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_084",
+    "query": "Documented evidence for: Model deployment and serving endpoints",
+    "expected_keywords": [
+      "model deployment"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_085",
+    "query": "Documented evidence for: MLOps pipeline monitoring and drift tracking",
+    "expected_keywords": [
+      "mlops"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_086",
+    "query": "Documented evidence for: Pandas dataframe manipulation and aggregation",
+    "expected_keywords": [
+      "pandas"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_087",
+    "query": "Documented evidence for: NumPy vectorized array operations and math",
+    "expected_keywords": [
+      "numpy"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_088",
+    "query": "Documented evidence for: Tableau business intelligence visual dashboards",
+    "expected_keywords": [
+      "tableau"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_089",
+    "query": "Documented evidence for: Power BI reporting and KPI metrics visualization",
+    "expected_keywords": [
+      "power bi"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_090",
+    "query": "Documented evidence for: Linux server administration and bash scripting",
+    "expected_keywords": [
+      "linux"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_091",
+    "query": "Documented evidence for: Python backend programming with async/await",
+    "expected_keywords": [
+      "python"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_092",
+    "query": "Documented evidence for: SQL relational queries, joins, and indexing",
+    "expected_keywords": [
+      "sql"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_093",
+    "query": "Documented evidence for: C++ systems development and memory management",
+    "expected_keywords": [
+      "c++"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_094",
+    "query": "Documented evidence for: C# and .NET framework integration",
+    "expected_keywords": [
+      ".net",
+      "c#"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_095",
+    "query": "Documented evidence for: TypeScript frontend and full-stack development",
+    "expected_keywords": [
+      "typescript"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_096",
+    "query": "Documented evidence for: FastAPI RESTful web service architecture",
+    "expected_keywords": [
+      "fastapi"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_097",
+    "query": "Documented evidence for: Docker containerization and image optimization",
+    "expected_keywords": [
+      "docker"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_098",
+    "query": "Documented evidence for: Kubernetes pod orchestration and deployment",
+    "expected_keywords": [
+      "kubernetes"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_099",
+    "query": "Documented evidence for: AWS cloud infrastructure and managed services",
+    "expected_keywords": [
+      "aws"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  },
+  {
+    "id": "q_100",
+    "query": "Documented evidence for: PyTorch neural network development and training",
+    "expected_keywords": [
+      "pytorch"
+    ],
+    "target_section": "Skills",
+    "is_answerable": true
+  }
+]
