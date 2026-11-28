@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { NavigationTab } from "../../types";
-import { Sparkles, Database, ExternalLink, ShieldCheck } from "lucide-react";
+import { Sparkles, Database, ShieldCheck, Sun, Moon } from "lucide-react";
 
 interface HeaderProps {
   currentTab: NavigationTab;
@@ -8,6 +8,26 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ currentTab, onSelectTab }) => {
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
+    const saved = localStorage.getItem("talentverity_theme");
+    if (saved === "dark" || saved === "light") return saved;
+    return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  });
+
+  useEffect(() => {
+    if (theme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+    localStorage.setItem("talentverity_theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
   const tabTitles: Record<NavigationTab, { title: string; subtitle: string }> = {
     landing: { title: "Product Overview", subtitle: "Intelligence grounded in evidence" },
     overview: { title: "Intelligence Overview", subtitle: "Workspace activity and verified pipeline metrics" },
@@ -53,6 +73,26 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onSelectTab }) => {
         >
           <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
           <span>Ask Agent</span>
+        </button>
+
+        {/* Light / Dark Mode Toggle */}
+        <button
+          onClick={toggleTheme}
+          aria-label="Toggle Light and Dark Mode"
+          title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
+          className="p-2 rounded-lg bg-surface-muted hover:bg-surface border border-border text-text-primary transition-colors flex items-center gap-1.5 text-xs"
+        >
+          {theme === "dark" ? (
+            <>
+              <Sun className="w-4 h-4 text-warning" />
+              <span className="hidden md:inline font-medium text-[11px]">Light</span>
+            </>
+          ) : (
+            <>
+              <Moon className="w-4 h-4 text-secondary" />
+              <span className="hidden md:inline font-medium text-[11px]">Dark</span>
+            </>
+          )}
         </button>
 
         {/* Verification Status Badge */}
