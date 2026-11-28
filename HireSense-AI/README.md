@@ -1,209 +1,82 @@
-# HireSense AI
+# TalentVerity AI (formerly HireSense-AI)
 
-Intelligent resume screening and candidate ranking platform built from the project guide. HR teams can upload resumes, paste a job description, extract candidate details, identify skills, calculate match scores, explain gaps, rank applicants, generate interview questions, and view recruiter-ready summaries.
+> **Intelligence, verified.**  
+> Production-grade Agentic Hybrid RAG Talent and Career Intelligence Platform.  
+> Official Repository: [https://github.com/ossaui/TalentVerity-AI-](https://github.com/ossaui/TalentVerity-AI-)
 
-## Features
+---
 
-- Resume parsing for PDF, DOCX, TXT, and text-like files.
-- Resume text cleaning and lightweight profile extraction.
-- Skill extraction from a structured skill dictionary.
-- Job description parsing for skills, education, and experience.
-- Semantic matching with optional SentenceTransformers and a TF-IDF fallback.
-- Weighted ATS scoring: skills, experience, education, projects, formatting, and certifications.
-- Candidate ranking, skill gap analysis, explainability, interview questions, and recruiter reports.
-- FastAPI backend and Streamlit dashboard frontend.
-- SQLAlchemy database models ready for PostgreSQL.
-- Tests, Docker, and deployment-friendly configuration.
+## Overview
 
-## Architecture
+**TalentVerity AI** (formerly **HireSense-AI**) upgrades legacy heuristic resume screening into an evidence-grounded talent and career intelligence platform. Powered by the shared core library `talentverity_core`, it unifies lexical BM25 token preservation and dense vector embeddings via Reciprocal Rank Fusion (RRF, $k=60$) with deterministic substring citation verification.
 
-```mermaid
-flowchart LR
-    HR["HR user"] --> UI["Streamlit dashboard"]
-    UI --> API["FastAPI backend"]
-    API --> Parser["Resume parser"]
-    API --> JD["Job parser"]
-    Parser --> Skills["Skill extractor"]
-    JD --> Skills
-    Skills --> Matcher["Semantic matcher"]
-    Matcher --> Scorer["ATS scorer"]
-    Scorer --> Reports["Reports and questions"]
-    API --> DB[("PostgreSQL or SQLite")]
-```
+### Core Capabilities
 
-## Project Structure
+- **Strict Evidence Grounding**: Every skill, requirement evaluation, and interview question links directly to exact character offsets and SHA-256 document fingerprints.
+- **Agentic Orchestrator**: Bounded state machine supporting query decomposition, corrective retrieval, and explicit abstention when evidence is insufficient.
+- **Enterprise Web UI**: Modern React 18, TypeScript, Vite, and Tailwind CSS interface with warm off-white (`#F8F7F2`) and deep navy (`#142B4A`) design system.
+- **Modular FastAPI Backend**: Exposes versioned `/api/v2/*` endpoints while seamlessly preserving backward compatibility with legacy `/analyze`, `/skills/catalog`, and `/health` routes.
+- **Model Context Protocol (MCP)**: Native stdio server (`mcp_server.server`) exposing 5 verified talent intelligence tools to AI agent platforms.
+- **TalentVerity Pro Skill**: Commercially distributable agent skill package for Agensi, Claude Code, Codex, and Cursor (`dist/talentverity-pro-v2.0.0.zip`).
+- **Legacy Compatibility**: Streamlit dashboard preserved under `frontend/legacy_streamlit/`.
+
+---
+
+## Directory Layout
 
 ```text
 HireSense-AI/
-  app/
-    api/          FastAPI routes
-    database/     SQLAlchemy setup
-    ml/           Skill dictionary
-    models/       Pydantic schemas and database models
-    prompts/      LLM/report prompts
-    services/     Parsing, extraction, matching, scoring, reports
-    utils/        File helpers
-  frontend/       Streamlit app
-  tests/          Unit and API tests
-  datasets/       Sample inputs
-  notebooks/      Experiment notebooks
-  screenshots/    Demo screenshots
-  Dockerfile
-  docker-compose.yml
-  requirements.txt
-  requirements-dev.txt
-  requirements-ml.txt
-  .env.example
-  .gitignore
-  .gitattributes
-  README.md
+  app/                     FastAPI routes, schemas, database models, and legacy service adapters
+  talentverity_core/       Decoupled shared intelligence engine (ingestion, chunking, retrieval, agents)
+  frontend/
+    web/                   Enterprise React 18 / TypeScript / Vite application
+    legacy_streamlit/      Preserved legacy Streamlit dashboard
+  mcp_server/              Model Context Protocol (MCP) server
+  tests/                   Comprehensive test suite (41 tests: unit, retrieval, agents, marketplace, api)
+  datasets/                Sample test resumes and job descriptions
+  notebooks/               Experimentation notebooks
+  screenshots/             Architecture and UI previews
+  Dockerfile               Production container specification
+  docker-compose.yml       Multi-service orchestration
+  requirements.txt         Production dependencies
+  requirements-dev.txt     Development & test dependencies
+  requirements-ml.txt      Extended ML & evaluation dependencies
 ```
 
-## GitHub Upload Folder Format
-
-Upload the contents of the `HireSense-AI` project folder to GitHub. Do not upload any parent workspace folder.
-
-Include these folders:
-
-- `app`
-- `frontend`
-- `tests`
-- `datasets`
-- `notebooks`
-- `screenshots`
-
-Include these files:
-
-- `README.md`
-- `requirements.txt`
-- `requirements-dev.txt`
-- `requirements-ml.txt`
-- `Dockerfile`
-- `docker-compose.yml`
-- `.env.example`
-- `.gitignore`
-- `.gitattributes`
-
-Do not upload local/generated files:
-
-- `.venv`
-- `.env`
-- `__pycache__`
-- `.pytest_cache`
-- `hiresense.db`
-- any private resumes or private datasets
-
-If you use Git commands, `.gitignore` already prevents these local files from being committed. If you upload manually through the GitHub website, select only the folders and files listed above.
+---
 
 ## Quick Start
 
-1. Open PowerShell in the project folder.
-
+### 1. Unified Backend & Web Application
 ```powershell
-cd HireSense-AI
+# From the application directory
+$env:PYTHONPATH="."
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
+- Open [http://localhost:8000](http://localhost:8000) for the React web application.
+- Open [http://localhost:8000/docs](http://localhost:8000/docs) for the interactive Swagger API documentation.
 
-2. Create and activate a virtual environment.
-
+### 2. Frontend Development Mode
 ```powershell
-python -m venv .venv
-.venv\Scripts\activate
+cd frontend/web
+npm install
+npm run dev
 ```
+- Access Vite development server at [http://localhost:5173](http://localhost:5173).
 
-3. Install dependencies.
-
+### 3. Preserved Legacy Streamlit Dashboard
 ```powershell
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
+streamlit run frontend/legacy_streamlit/streamlit_app.py
 ```
 
-Optional semantic embedding model:
-
+### 4. Running the Test Suite
 ```powershell
-pip install -r requirements-ml.txt
+python -m pytest tests -v
 ```
 
-4. Copy environment settings.
+---
 
-```powershell
-copy .env.example .env
-```
+## Version Control & Repository
 
-5. Start the backend.
-
-```powershell
-uvicorn app.main:app --reload
-```
-
-Keep this terminal open, then visit [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
-
-6. Start the dashboard in another terminal.
-
-```powershell
-cd HireSense-AI
-.venv\Scripts\activate
-streamlit run frontend/streamlit_app.py
-```
-
-The dashboard runs at [http://127.0.0.1:8501](http://127.0.0.1:8501).
-
-If localhost does not open, check that both terminals are still running and use `127.0.0.1` instead of `localhost`.
-
-## API Overview
-
-| Method | Endpoint | Purpose |
-| --- | --- | --- |
-| `GET` | `/health` | Health check |
-| `GET` | `/skills/catalog` | Return configured skill dictionary |
-| `POST` | `/analyze` | Upload resumes and a job description for ranking |
-
-### Analyze Request
-
-`POST /analyze` accepts multipart form data:
-
-- `job_description`: Required job description text.
-- `job_title`: Optional title.
-- `resumes`: One or more uploaded resume files.
-
-## Docker
-
-Run the API and PostgreSQL:
-
-```bash
-docker compose up --build
-```
-
-The API will be available at [http://localhost:8000](http://localhost:8000).
-
-## Testing
-
-```bash
-pytest
-```
-
-## Push To GitHub
-
-```powershell
-git init
-git add .
-git commit -m "Initial HireSense AI project"
-git branch -M main
-git remote add origin https://github.com/<your-username>/HireSense-AI.git
-git push -u origin main
-```
-
-## Deployment Notes
-
-- Use PostgreSQL in production by setting `DATABASE_URL`.
-- Install `requirements-ml.txt` and set `USE_SENTENCE_TRANSFORMERS=true` when the embedding model is available.
-- Use Render or Railway for the FastAPI service.
-- Use Streamlit Community Cloud or Hugging Face Spaces for a frontend demo.
-
-## Future Improvements
-
-- Add authentication and recruiter roles.
-- Store uploaded files in object storage.
-- Add background processing for large resume batches.
-- Add model evaluation with labeled historical hiring data.
-- Add richer dashboards for cohort-level skill gaps.
-- Integrate a production LLM provider for richer reports.
+- **GitHub Repository**: `https://github.com/ossaui/TalentVerity-AI-.git`
+- **Active Feature Branch**: `feature/hiresense-v2-agentic-rag`
