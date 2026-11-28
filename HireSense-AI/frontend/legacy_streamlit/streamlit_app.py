@@ -7,10 +7,11 @@ import streamlit as st
 
 API_URL = os.getenv("HIRESENSE_API_URL", "http://localhost:8000")
 
-st.set_page_config(page_title="HireSense AI", layout="wide")
+st.set_page_config(page_title="TalentVerity AI — Candidate Intelligence", layout="wide")
 
-st.title("HireSense AI")
-st.caption("Resume screening, candidate ranking, and recruiter reports.")
+st.title("TalentVerity AI")
+st.caption("Intelligence, verified. Candidate ranking and evidence verification (Legacy Dashboard — formerly HireSense-AI).")
+st.info("✨ **Looking for the modern React 18 platform?** The new enterprise web interface is hosted directly at [http://localhost:8000](http://localhost:8000).")
 
 with st.sidebar:
     st.header("Job Description")
