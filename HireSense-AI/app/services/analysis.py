@@ -24,10 +24,32 @@ def analyze_resumes(
     analyses: list[CandidateAnalysis] = []
     all_missing: list[str] = []
 
-    db_job = _save_job(db, job.title, job.raw_text)
+    try:
+        db_job = _save_job(db, job.title, job.raw_text)
+    except Exception:
+        if db is not None:
+            db.rollback()
+        db_job = None
 
     for filename, content in resume_payloads:
-        resume = parse_resume_file(filename, content)
+        try:
+            resume = parse_resume_file(filename, content)
+        except Exception:
+            raw_fallback = content.decode("utf-8", errors="replace")
+            from talentverity_core.models import ResumeProfile as CoreResumeProfile
+            from talentverity_core.skills.extractor import extract_skills
+            resume = ResumeProfile(
+                name=filename.rsplit(".", 1)[0].replace("_", " ").title(),
+                email=None,
+                phone=None,
+                education=[],
+                skills=extract_skills(raw_fallback),
+                experience=[],
+                projects=[],
+                certifications=[],
+                raw_text=raw_fallback,
+            )
+
         required = set(job.required_skills)
         resume_skills = set(resume.skills)
         matched = sorted(required.intersection(resume_skills))
@@ -53,7 +75,11 @@ def analyze_resumes(
             recruiter_report=report,
         )
         analyses.append(analysis)
-        _save_candidate_analysis(db, db_job, analysis)
+        try:
+            _save_candidate_analysis(db, db_job, analysis)
+        except Exception:
+            if db is not None:
+                db.rollback()
 
     analyses.sort(key=lambda item: item.score.final_score, reverse=True)
     for index, analysis in enumerate(analyses, start=1):
@@ -66,7 +92,10 @@ def analyze_resumes(
     top_missing = [skill for skill, _ in Counter(all_missing).most_common(10)]
 
     if db is not None:
-        db.commit()
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
 
     return AnalysisResponse(
         job=job,
