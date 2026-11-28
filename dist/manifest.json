@@ -2,14 +2,15 @@
   "package_name": "talentverity-pro",
   "version": "2.0.0",
   "release_file": "talentverity-pro-v2.0.0.zip",
-  "file_size_bytes": 45000,
-  "file_size_kb": 43.95,
-  "sha256": "214ee1cfd3052764d7b2b6e12fbcd469056fa7032195abe2f5da9b9808eac7f4",
-  "build_timestamp": "2026-11-28T07:55:21.589403+00:00",
-  "included_files_count": 33,
+  "file_size_bytes": 48972,
+  "file_size_kb": 47.82,
+  "sha256": "842df3f3512d037e50462eec4652e988ce3df80ddbf5dadfd5a390155edae3b1",
+  "build_timestamp": "2026-11-28T11:42:09.141039+00:00",
+  "included_files_count": 34,
   "included_files": [
     "examples/sample_job_ai_architect.txt",
     "examples/sample_resume_ai_engineer.txt",
+    "README.md",
     "references/LIMITATIONS.md",
     "references/METHODOLOGY.md",
     "references/PRICING_AND_LICENSING.md",
@@ -57,7 +58,7 @@
   ],
   "pricing": {
     "license_type": "One-time commercial skill purchase",
-    "suggested_price_usd": 49.0,
+    "suggested_price_usd": 9.99,
     "runtime_cloud_cost": 0.0
   },
   "publication_status": "Staged for review (Unpublished pending user approval)"

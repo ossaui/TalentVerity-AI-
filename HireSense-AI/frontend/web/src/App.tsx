@@ -3,6 +3,7 @@ import { Sidebar } from "./components/layout/Sidebar";
 import { Header } from "./components/layout/Header";
 import { NavigationTab } from "./types";
 import { AuthProvider, useAuth } from "./context/AuthContext";
+import { WorkspaceProvider } from "./context/WorkspaceContext";
 import { AuthModal } from "./components/auth/AuthModal";
 
 import { LandingPage } from "./pages/LandingPage";
@@ -16,6 +17,7 @@ import { InterviewStudioPage } from "./pages/InterviewStudioPage";
 import { MarketAnalyticsPage } from "./pages/MarketAnalyticsPage";
 import { AIEvaluationPage } from "./pages/AIEvaluationPage";
 import { ReportsPage } from "./pages/ReportsPage";
+import { HelpGuidePage } from "./pages/HelpGuidePage";
 import { SettingsPage } from "./pages/SettingsPage";
 
 const MainContent: React.FC = () => {
@@ -36,7 +38,7 @@ const MainContent: React.FC = () => {
       case "overview":
         return <OverviewPage onNavigate={(tab) => setCurrentTab(tab)} />;
       case "resumes":
-        return <ResumeIntelligencePage />;
+        return <ResumeIntelligencePage onNavigate={(tab) => setCurrentTab(tab)} />;
       case "agent":
         return <AgentWorkspacePage />;
       case "knowledge":
@@ -53,6 +55,8 @@ const MainContent: React.FC = () => {
         return <AIEvaluationPage />;
       case "reports":
         return <ReportsPage />;
+      case "guide":
+        return <HelpGuidePage onNavigate={(tab) => setCurrentTab(tab)} />;
       case "settings":
         return <SettingsPage />;
       default:
@@ -95,7 +99,9 @@ const MainContent: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <AuthProvider>
-      <MainContent />
+      <WorkspaceProvider>
+        <MainContent />
+      </WorkspaceProvider>
     </AuthProvider>
   );
 };

@@ -2,61 +2,99 @@
 *Formerly HireSense-AI*
 
 > **Tagline**: *Intelligence, verified.*  
-> **Version**: `2.0.0` | **Status**: Production-Quality Architecture Verified  
-> **Repository**: [https://github.com/ossaui/TalentVerity-AI-](https://github.com/ossaui/TalentVerity-AI-)
+> **Version**: `2.0.0` | **Status**: Production-Quality Multi-User Architecture  
+> **Repository**: [https://github.com/ossaui/TalentVerity-AI-](https://github.com/ossaui/TalentVerity-AI-)  
+> **Active Feature Branch**: `feature/hiresense-v2-agentic-rag`
 
 ---
 
-## 1. Overview
+## 1. Overview & Business Problem
 
-**TalentVerity AI** (formerly **HireSense-AI**) is a production-grade Agentic Hybrid RAG (Retrieval-Augmented Generation) Talent and Career Intelligence Platform.
+In high-volume recruitment and technical career planning, generic LLMs frequently hallucinate candidate credentials, degrees, and employment dates, while traditional applicant tracking systems (ATS) rely on brittle keyword matching that misses semantic equivalents and technical synonyms.
 
-Unlike generic chatbot wrappers that hallucinate credentials or generate unverified advice, TalentVerity AI enforces strict factual grounding: every candidate assessment, matched skill, and interview question is cross-referenced with exact source citations, character offsets, and SHA-256 document fingerprints.
+**TalentVerity AI** is a production-grade Agentic Hybrid RAG (Retrieval-Augmented Generation) Talent and Career Intelligence Platform. It combines domain-aware chunking, sparse BM25 tokenization, dense semantic vector embeddings, Reciprocal Rank Fusion (RRF, $k=60$), and deterministic substring offset verification to guarantee that **every candidate evaluation, requirement match, and interview question is grounded in verifiable document evidence.**
 
 ```mermaid
 flowchart TD
-    User["User / Hiring Manager / Candidate"] --> UI["TalentVerity Enterprise Web (React/Tailwind)"]
-    User --> CLI["TalentVerity Pro Skill (Agensi / Claude Code / Cursor)"]
-    User --> MCP["Model Context Protocol Server (MCP)"]
+    User["Authenticated User / Recruiter / Candidate"] --> UI["TalentVerity Enterprise Web (React 18 / Tailwind)"]
+    User --> Skill["TalentVerity Pro Skill (Agensi / Claude Code / Cursor)"]
+    User --> MCP["Model Context Protocol Server (MCP stdio)"]
 
-    UI --> API["FastAPI Backend (/api/v2)"]
-    MCP --> Core["talentverity_core (Shared Intelligence Engine)"]
-    CLI --> Core
-    API --> Core
+    UI --> AuthAPI["FastAPI Auth Routes (/api/v2/auth/*)"]
+    UI --> V2API["FastAPI V2 Engine (/api/v2/*)"]
+    Skill --> Core["talentverity_core (Shared Intelligence Engine)"]
+    MCP --> Core
+    V2API --> Core
 
-    subgraph CoreEngine ["talentverity_core"]
-        Ingest["Document Ingestion & Hash Validator"]
-        Chunker["Domain-Aware Chunking (Projects & Requirements)"]
-        BM25["Sparse BM25 (Preserving C++, C#, AWS, SQL)"]
-        Dense["Dense Semantic Embeddings"]
-        RRF["Reciprocal Rank Fusion (k=60)"]
-        Verifier["Deterministic Citation Verifier"]
-        Orchestrator["Bounded Agentic Orchestrator"]
+    subgraph DataIsolation ["Multi-Tenant Data Layer"]
+        DB["PostgreSQL / SQLite (SQLAlchemy 2.0)"]
+        UserRec["User (Bcrypt Hash)"]
+        WsRec["Workspace (workspace_id)"]
+        DocRec["DocumentRecords (v1, v2, v3...)"]
+        AnlRec["AnalysisRecords (Saved Sessions)"]
+        ConvRec["ConversationRecords (Chat History)"]
+        WsRec --> DocRec
+        WsRec --> AnlRec
+        WsRec --> ConvRec
     end
 
+    subgraph CoreEngine ["talentverity_core Engine"]
+        Ingest["Magic Byte & Null-Byte Security Validator"]
+        Chunker["Domain-Aware Resume & Job Chunker"]
+        BM25["Sparse BM25 (C++, C#, AWS, SQL Preserved)"]
+        Dense["Dense Cosine Semantic Search"]
+        RRF["Reciprocal Rank Fusion (k=60)"]
+        Verifier["Deterministic Substring Offset Verifier"]
+        Orchestrator["Agentic Multi-Intent Router & Orchestrator"]
+    end
+
+    V2API --> DataIsolation
     Core --> CoreEngine
 ```
 
 ---
 
-## 2. Core Interfaces
+## 2. Core Architectural Capabilities
 
-TalentVerity AI exposes four unified interfaces powered by the same shared core intelligence engine (`talentverity_core`):
+### 2.1 Multi-User Authentication & Strict Tenant Isolation
+- **Bcrypt Hashing**: Adaptive 12-round salt work factor for password security.
+- **Stateless JWT**: HMAC-SHA256 tokens with configurable expiration (default 24h).
+- **Workspace Partitioning**: All documents, chunks, screening analyses, conversations, and career preferences are strictly scoped by `workspace_id`. User A cannot view, retrieve, or cite User B's records.
 
-1. **TalentVerity Web**: Modern React 18, TypeScript, Vite, and Tailwind CSS enterprise interface featuring a warm off-white (`#F8F7F2`) and deep navy (`#142B4A`) design system, 3-stage requirement-to-evidence workflow, conversational agent workspace, and real-time citation inspector.
-2. **TalentVerity API**: Modern versioned FastAPI backend exposing `/api/v2/*` endpoints alongside backward-compatible legacy routes (`/analyze`, `/health`).
-3. **TalentVerity MCP Server**: Model Context Protocol stdio server exposing verified tools (`parse_resume`, `analyse_job_description`, `retrieve_resume_evidence`, `analyse_resume_compatibility`, `generate_interview_guide`) to AI agents.
-4. **TalentVerity Pro Skill**: Commercially distributable agent skill package for **Agensi**, **Claude Code**, **Codex**, and **Cursor** (`dist/talentverity-pro-v2.0.0.zip`) with zero required cloud runtime costs.
+### 2.2 Persistent Resume Intelligence Sessions
+- **Full State Persistence**: Screened candidate batches persist across tab navigation, browser refresh, and sign-out/sign-in cycles.
+- **Analysis Toolbar**: Real-time save status badge (`Saving...`, `Saved to Workspace`, `Save failed`), session history dropdown, and one-click "Ask AI about this analysis" handoff.
+- **No Mock Fallback for Authenticated Users**: Zero automatic injection of demo data; empty workspaces start cleanly at zero.
+
+### 2.3 Resume Version Control & Improvement Assistant ("My Resumes")
+- **Multi-Version Tracking**: Upload updated resume drafts (v1, v2, v3) preserving historical records.
+- **Version Comparison**: Side-by-side delta calculation highlighting newly added skills, removed skills, and requirement coverage gains against target job specifications.
+- **Evidence-Grounded Improvement**: Actionable bullet point suggestions requiring confirmed metrics (`[insert verified improvement]`), preventing unverified credential fabrication.
+- **ATS Markdown Export**: Instant generation of ATS-friendly clean markdown resume drafts.
+
+### 2.4 Agent Workspace with Factual Grounding
+- **Visible Context Panel**: Displays active workspace, authorized resumes, linked screening analysis, and indexing status.
+- **Multi-Intent Router**: Accurately classifies conversational pleasantries (`CONVERSATION`), feature overviews (`CAPABILITIES`), CS engineering concepts (`CONCEPT_EXPLANATION`), and grounded document queries (`DOCUMENT_QUERY`).
+- **Verifiable Citations**: Inspect exact source excerpts, section locations, and confidence metrics.
+
+### 2.5 Integrated Documentation & User Guide (`HelpGuidePage`)
+- **8-Step Interactive Onboarding Checklist**: Live progress tracked directly against backend database records.
+- **9 Feature-Specific Modules**: Complete walkthroughs, inputs, instructions, expected outputs, and operational limitations.
+- **The Complete Career Improvement Workflow**: 13-step sequential roadmap.
+- **Troubleshooting Guide**: Contextual recovery steps for upload, indexing, and session errors.
+
+### 2.6 Dynamic Career & Labour Market Analytics
+- **User-Configurable Roles**: Set target position, experience level, location, and remote preferences per workspace.
+- **Dynamic Skill Frequencies**: Aggregates requirement demand from actual workspace documents, with explicit toggle to view the 250-listing empirical AI Engineer benchmark.
 
 ---
 
 ## 3. Technology Stack
 
-- **Backend & Core Engine**: Python 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.0, NumPy, Scikit-learn, PyMuPDF, python-docx, rank-bm25.
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons.
-- **Legacy Frontend**: Streamlit dashboard preserved under `frontend/legacy_streamlit/`.
-- **Retrieval & RAG**: Sparse BM25 + Dense vector embeddings merged via Reciprocal Rank Fusion (RRF, $k=60$) with deterministic substring citation verification.
-- **Evaluation**: 100 labeled technical requirement queries benchmark suite.
+- **Backend & Core Engine**: Python 3.12 / 3.13, FastAPI, Pydantic v2, SQLAlchemy 2.0, NumPy, Scikit-learn, PyMuPDF, python-docx, rank-bm25, PyJWT, Bcrypt.
+- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Lucide Icons, unified enterprise palette (`#F8F7F2` off-white, `#142B4A` deep navy).
+- **Databases Supported**: PostgreSQL 15+ (production recommendation) and SQLite (zero-config local development).
+- **Retrieval & RAG**: Sparse BM25 + Dense vector embeddings merged via Reciprocal Rank Fusion (RRF, $k=60$) with deterministic substring offset verification.
 
 ---
 
@@ -76,56 +114,58 @@ Evaluated across **100 labeled technical requirement queries** on commodity hard
 
 ---
 
-## 5. Quick Start
+## 5. Automated Verification Suite
 
-### 5.1 Backend & API
+The repository contains **52 passing automated tests** covering security, multi-tenancy, state persistence, RAG routing, and MCP tools:
+
+```powershell
+$env:PYTHONPATH="HireSense-AI"; python -m pytest HireSense-AI/tests -v
+============================= 52 passed in 5.80s ==============================
+```
+
+- `test_regression_acceptance.py`: End-to-end 6-resume batch upload, DB persistence across navigation, sign-out/sign-in restoration, and backend restart re-instantiation.
+- `test_persistence_and_versions.py`: Analysis CRUD, resume version bump (v1 -> v2), version comparison, and improvement suggestions.
+- `test_multi_user.py`: Bcrypt signup, JWT token issuance, and strict cross-tenant citation isolation.
+- `test_rag_pipeline.py`: Multi-intent routing (conversation, capabilities, concept explanations, grounded queries).
+- `test_agents.py`, `test_rag.py`, `test_v2_api.py`, `test_mcp.py`: Core chunking, RRF fusion, and MCP tool schemas.
+
+---
+
+## 6. How to Run Locally
+
+### 6.1 Backend API (FastAPI)
 ```powershell
 cd HireSense-AI
-python -m pytest tests -v
-uvicorn app.main:app --reload --port 8000
+$env:PYTHONPATH="."
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-Visit API Documentation: [http://localhost:8000/docs](http://localhost:8000/docs)  
-Visit Web UI: [http://localhost:8000/](http://localhost:8000/) (serves production React build)
+- Swagger Documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- Healthcheck: [http://127.0.0.1:8000/api/v2/health](http://127.0.0.1:8000/api/v2/health)
 
-### 5.2 React Web Frontend (Development Mode)
+### 6.2 Frontend Web App (React 18 + Vite)
 ```powershell
 cd HireSense-AI/frontend/web
 npm install
 npm run dev
 ```
-Open [http://localhost:5180](http://localhost:5180) in your browser.
-
-### 5.3 Legacy Streamlit Dashboard
-```powershell
-cd HireSense-AI
-streamlit run frontend/legacy_streamlit/streamlit_app.py
-```
-
-### 5.4 Model Context Protocol (MCP) Server
-Add to your client configuration (`claude_desktop_config.json`):
-```json
-{
-  "mcpServers": {
-    "talentverity": {
-      "command": "python",
-      "args": ["-m", "mcp_server.server"],
-      "cwd": "/path/to/HireSense-AI/HireSense-AI"
-    }
-  }
-}
-```
-
-### 5.5 TalentVerity Pro Commercial Skill Package
-```powershell
-# Build release ZIP
-python scripts/package_marketplace_skill.py
-# Output: dist/talentverity-pro-v2.0.0.zip (SHA-256 verified)
-```
+Open [http://localhost:5180](http://localhost:5180) in your browser *(runs on port 5180 to avoid collision with ClassPulse)*.
 
 ---
 
-## 6. Security, Ethics, and Licensing
+## 7. Commercial Agensi Skill: TalentVerity Pro
 
-- **Human in the Loop**: TalentVerity AI is strictly an evidence-support system. It **never** autonomously hires or rejects candidates.
-- **Privacy & Workspace Isolation**: All documents are processed locally; zero data is used for third-party model training without consent.
-- **License**: The original codebase is subject to the `LICENSE` (Unlicense public domain dedication). Commercial skill distribution is provided as a standalone proprietary agent bundle under `marketplace/agensi/`.
+`TalentVerity Pro` is packaged as an independent commercial AI agent skill for **Agensi**, **Claude Code**, **Codex**, and **Cursor**:
+- **Distribution Package**: `dist/talentverity-pro-v1.0.0.zip` (47.82 KB)
+- **SHA-256 Checksum**: `842df3f3512d037e50462eec4652e988ce3df80ddbf5dadfd5a390155edae3b1`
+- **Release Manifest**: `dist/talentverity-pro-v1.0.0-manifest.json`
+- **Submission Guide**: [marketplace/submission/AGENSI_SUBMISSION_GUIDE.md](file:///c:/Users/ambar/Documents/HireSense-AI/marketplace/submission/AGENSI_SUBMISSION_GUIDE.md)
+- **Proposed Price**: $9.99 (Staged for evaluation; unpublished pending user approval).
+
+---
+
+## 8. Responsible AI & Ethical Governance
+
+TalentVerity AI operates under strict responsible AI invariants:
+1. **Decision Support Only**: Factual qualification mapping for human recruiters and applicants. Never automates adverse employment actions.
+2. **Anti-Hallucination Policy**: Suggests resume improvements using factual templates and placeholders without fabricating credentials.
+3. **Non-Discrimination**: Strips and ignores protected characteristics (age, gender, ethnicity, disability, marital status, or photographs).

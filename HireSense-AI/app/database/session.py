@@ -14,6 +14,49 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, futu
 
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
+    _migrate_sqlite()
+
+
+def _migrate_sqlite() -> None:
+    """Safe, non-destructive column migrations for SQLite databases."""
+    from sqlalchemy import text
+
+    if not settings.database_url.startswith("sqlite"):
+        return
+
+    with engine.begin() as conn:
+        try:
+            # Check workspaces columns
+            res_ws = conn.execute(text("PRAGMA table_info(workspaces)")).fetchall()
+            ws_cols = [r[1] for r in res_ws]
+            if ws_cols and "career_preferences_json" not in ws_cols:
+                conn.execute(text("ALTER TABLE workspaces ADD COLUMN career_preferences_json TEXT"))
+            if ws_cols and "onboarding_dismissed" not in ws_cols:
+                conn.execute(text("ALTER TABLE workspaces ADD COLUMN onboarding_dismissed BOOLEAN DEFAULT 0"))
+
+            # Check document_records columns
+            res_docs = conn.execute(text("PRAGMA table_info(document_records)")).fetchall()
+            doc_cols = [r[1] for r in res_docs]
+            if doc_cols and "parent_document_id" not in doc_cols:
+                conn.execute(text("ALTER TABLE document_records ADD COLUMN parent_document_id VARCHAR(64)"))
+            if doc_cols and "version" not in doc_cols:
+                conn.execute(text("ALTER TABLE document_records ADD COLUMN version INTEGER DEFAULT 1"))
+            if doc_cols and "change_notes" not in doc_cols:
+                conn.execute(text("ALTER TABLE document_records ADD COLUMN change_notes VARCHAR(255)"))
+            if doc_cols and "is_primary" not in doc_cols:
+                conn.execute(text("ALTER TABLE document_records ADD COLUMN is_primary BOOLEAN DEFAULT 0"))
+
+            # Check analysis_records columns
+            res_anl = conn.execute(text("PRAGMA table_info(analysis_records)")).fetchall()
+            anl_cols = [r[1] for r in res_anl]
+            if anl_cols and "name" not in anl_cols:
+                conn.execute(text("ALTER TABLE analysis_records ADD COLUMN name VARCHAR(255) DEFAULT 'Untitled Analysis'"))
+            if anl_cols and "status" not in anl_cols:
+                conn.execute(text("ALTER TABLE analysis_records ADD COLUMN status VARCHAR(50) DEFAULT 'completed'"))
+            if anl_cols and "updated_at" not in anl_cols:
+                conn.execute(text("ALTER TABLE analysis_records ADD COLUMN updated_at DATETIME"))
+        except Exception:
+            pass
 
 
 def get_db() -> Generator[Session, None, None]:

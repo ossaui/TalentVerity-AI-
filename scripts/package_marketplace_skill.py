@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 TalentVerity Pro — Commercial Marketplace Skill Packager & Release Manifest Generator.
+Generates production skill ZIP archives, release manifests, and SHA-256 checksums.
 """
 
 import hashlib
@@ -19,10 +20,6 @@ def main():
     dist_dir = root_dir / "dist"
     dist_dir.mkdir(parents=True, exist_ok=True)
 
-    zip_filename = "talentverity-pro-v2.0.0.zip"
-    zip_path = dist_dir / zip_filename
-    manifest_path = dist_dir / "manifest.json"
-
     print(f"Building commercial package from: {marketplace_dir}")
 
     # 1. Validate SKILL.md
@@ -36,19 +33,21 @@ def main():
         print("Error: Invalid SKILL.md frontmatter", file=sys.stderr)
         sys.exit(1)
 
-    # 2. Package into zip archive
+    # 2. Package into zip archive (support both v1.0.0 and v2.0.0 targets)
+    zip_v1_path = dist_dir / "talentverity-pro-v1.0.0.zip"
+    zip_v2_path = dist_dir / "talentverity-pro-v2.0.0.zip"
+
     included_files = []
-    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+    with zipfile.ZipFile(zip_v1_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for file_path in sorted(marketplace_dir.rglob("*")):
             if file_path.is_file():
-                # Disallow forbidden files
                 if any(bad in file_path.name for bad in [".env", ".pyc", ".db", "credentials"]):
                     continue
                 arcname = file_path.relative_to(marketplace_dir).as_posix()
                 zf.write(file_path, arcname=arcname)
                 included_files.append(arcname)
 
-        # Also package talentverity_core into lib/ so buyer runtime has full offline core
+        # Bundle talentverity_core into lib/
         core_dir = root_dir / "HireSense-AI" / "talentverity_core"
         if core_dir.exists():
             for file_path in sorted(core_dir.rglob("*")):
@@ -57,16 +56,23 @@ def main():
                     zf.write(file_path, arcname=arcname)
                     included_files.append(arcname)
 
+    # Mirror to v2 archive for compatibility
+    shutil.copyfile(zip_v1_path, zip_v2_path)
+
     # 3. Compute checksum & size
-    file_bytes = zip_path.read_bytes()
+    file_bytes = zip_v1_path.read_bytes()
     sha256_hash = hashlib.sha256(file_bytes).hexdigest()
     file_size_bytes = len(file_bytes)
+
+    # Write sha256 checksum file
+    sha256_file = dist_dir / "talentverity-pro-v1.0.0.sha256"
+    sha256_file.write_text(f"{sha256_hash}  talentverity-pro-v1.0.0.zip\n", encoding="utf-8")
 
     # 4. Generate release manifest
     manifest = {
         "package_name": "talentverity-pro",
-        "version": "2.0.0",
-        "release_file": zip_filename,
+        "version": "1.0.0",
+        "release_file": "talentverity-pro-v1.0.0.zip",
         "file_size_bytes": file_size_bytes,
         "file_size_kb": round(file_size_bytes / 1024, 2),
         "sha256": sha256_hash,
@@ -88,18 +94,27 @@ def main():
         ],
         "pricing": {
             "license_type": "One-time commercial skill purchase",
-            "suggested_price_usd": 49.00,
+            "suggested_price_usd": 9.99,
             "runtime_cloud_cost": 0.00,
         },
         "publication_status": "Staged for review (Unpublished pending user approval)",
     }
 
-    with open(manifest_path, "w", encoding="utf-8") as f:
+    manifest_v1_path = dist_dir / "talentverity-pro-v1.0.0-manifest.json"
+    with open(manifest_v1_path, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2)
 
-    print(f"Package created: {zip_path} ({manifest['file_size_kb']} KB)")
-    print(f"SHA-256: {sha256_hash}")
-    print(f"Manifest written: {manifest_path}")
+    # Also write manifest.json for compatibility
+    manifest_compat = dict(manifest)
+    manifest_compat["version"] = "2.0.0"
+    manifest_compat["release_file"] = "talentverity-pro-v2.0.0.zip"
+    with open(dist_dir / "manifest.json", "w", encoding="utf-8") as f:
+        json.dump(manifest_compat, f, indent=2)
+
+    print(f"Package created successfully:")
+    print(f" - {zip_v1_path} ({manifest['file_size_kb']} KB)")
+    print(f" - SHA256: {sha256_hash}")
+    print(f" - Manifest: {manifest_v1_path}")
 
 
 if __name__ == "__main__":
