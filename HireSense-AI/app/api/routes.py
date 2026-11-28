@@ -134,6 +134,16 @@ def _persist_resume_to_v2(
     response_model=AnalysisResponse,
     responses={400: {"model": ErrorResponse}},
 )
+@router.post(
+    "/api/analyze",
+    response_model=AnalysisResponse,
+    responses={400: {"model": ErrorResponse}},
+)
+@router.post(
+    "/api/v2/analyze",
+    response_model=AnalysisResponse,
+    responses={400: {"model": ErrorResponse}},
+)
 async def analyze(
     request: Request,
     job_description: str = Form(...),
@@ -167,18 +177,15 @@ async def analyze(
     else:
         ws_id = "default"
 
-    # Persist each uploaded resume into the v2 document system
+    # Persist each uploaded resume into the v2 document system safely
     for filename, content in resume_contents:
         try:
             _persist_resume_to_v2(filename, content, ws_id, user_id, db)
+            db.commit()
         except Exception as e:
-            import traceback
-            traceback.print_exc()
-
-    try:
-        db.commit()
-    except Exception:
-        db.rollback()
+            db.rollback()
+            import logging
+            logging.warning(f"Could not persist resume '{filename}' to v2: {e}")
 
     result = analyze_resumes(
         resume_payloads=resume_payloads,
