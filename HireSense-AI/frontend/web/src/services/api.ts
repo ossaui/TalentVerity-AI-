@@ -24,15 +24,41 @@ export async function analyzeResumesAPI(
   });
 
   const headers = getAuthHeaders();
-  const res = await fetch(`${BASE_URL}/analyze`, {
-    method: "POST",
-    headers,
-    body: formData,
-  });
+  // Try /api/v2/analyze first (always proxied by Vite), fallback to /analyze
+  let res: Response;
+  try {
+    res = await fetch(`${BASE_URL}/api/v2/analyze`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+    if (res.status === 404) {
+      res = await fetch(`${BASE_URL}/analyze`, {
+        method: "POST",
+        headers,
+        body: formData,
+      });
+    }
+  } catch (netErr: any) {
+    res = await fetch(`${BASE_URL}/analyze`, {
+      method: "POST",
+      headers,
+      body: formData,
+    });
+  }
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ detail: "Analysis failed" }));
-    throw new Error(err.detail || "Server returned an error");
+    let detail = `Analysis failed (HTTP ${res.status})`;
+    try {
+      const err = await res.json();
+      detail = err.detail || err.message || detail;
+    } catch {
+      const text = await res.text().catch(() => "");
+      if (text) {
+        detail = text.length > 200 ? text.slice(0, 200) + "..." : text;
+      }
+    }
+    throw new Error(detail);
   }
 
   const data = await res.json();

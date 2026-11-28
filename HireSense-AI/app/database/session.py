@@ -15,6 +15,42 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, futu
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
     _migrate_sqlite()
+    _ensure_default_workspace()
+
+
+def _ensure_default_workspace() -> None:
+    """Ensure User(id=1) and Workspace(id='default') exist for unauthenticated guest workflows."""
+    from sqlalchemy import select
+    from app.models.database_models import User, Workspace, utc_now
+
+    try:
+        with SessionLocal() as db:
+            user1 = db.scalar(select(User).where(User.id == 1))
+            if not user1:
+                user1 = User(
+                    id=1,
+                    email="guest@talentverity.ai",
+                    hashed_password="guest_session_disabled_password",
+                    full_name="Guest User",
+                    is_active=True,
+                    created_at=utc_now(),
+                )
+                db.add(user1)
+                db.flush()
+
+            ws_default = db.scalar(select(Workspace).where(Workspace.id == "default"))
+            if not ws_default:
+                ws_default = Workspace(
+                    id="default",
+                    name="Default Workspace",
+                    owner_id=user1.id,
+                    is_default=True,
+                    created_at=utc_now(),
+                )
+                db.add(ws_default)
+            db.commit()
+    except Exception:
+        pass
 
 
 def _migrate_sqlite() -> None:

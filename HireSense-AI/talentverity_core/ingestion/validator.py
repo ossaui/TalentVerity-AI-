@@ -51,7 +51,7 @@ def validate_document_bytes(
 
     # Magic byte verification
     if suffix == ".pdf":
-        if not content.startswith(b"%PDF-"):
+        if b"%PDF-" not in content[:1024]:
             raise DocumentValidationError(
                 f"File '{filename}' has .pdf extension but lacks valid PDF magic bytes signature (%PDF-)."
             )
@@ -59,7 +59,7 @@ def validate_document_bytes(
 
     if suffix == ".docx":
         # DOCX is an OpenXML ZIP archive starting with PK\x03\x04
-        if not content.startswith(b"PK\x03\x04"):
+        if not (content.startswith(b"PK\x03\x04") or content.startswith(b"PK")):
             raise DocumentValidationError(
                 f"File '{filename}' has .docx extension but lacks valid OpenXML ZIP signature."
             )
