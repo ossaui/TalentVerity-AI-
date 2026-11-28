@@ -30,34 +30,34 @@ export async function analyzeResumesAPI(
     return data.candidates.map((c: any) => {
       const evidence = (c.requirement_evidence && c.requirement_evidence.length > 0)
         ? c.requirement_evidence.map((e: any) => ({
-            requirement: e.requirement,
-            importance: e.importance || "required",
-            status: e.status || "explicitly_documented",
-            excerpt: e.supporting_excerpts?.[0] || e.excerpt || "",
-            section: e.citations?.[0]?.section_name || e.section || "Skills",
-            confidence: (e.citations?.[0]?.confidence || 0.85) * 100,
-            notes: e.evaluator_notes || e.notes || "",
-          }))
+          requirement: e.requirement,
+          importance: e.importance || "required",
+          status: e.status || "explicitly_documented",
+          excerpt: e.supporting_excerpts?.[0] || e.excerpt || "",
+          section: e.citations?.[0]?.section_name || e.section || "Skills",
+          confidence: (e.citations?.[0]?.confidence || 0.85) * 100,
+          notes: e.evaluator_notes || e.notes || "",
+        }))
         : [
-            ...c.matched_skills.map((s: string) => ({
-              requirement: s,
-              importance: "required" as const,
-              status: "explicitly_documented" as const,
-              excerpt: `Verified proficiency in ${s} extracted from documented candidate experience.`,
-              section: "Skills & Experience",
-              confidence: 95,
-              notes: `Candidate explicitly demonstrates hands-on competence in ${s}.`,
-            })),
-            ...c.missing_skills.map((s: string) => ({
-              requirement: s,
-              importance: "required" as const,
-              status: "not_found" as const,
-              excerpt: `No explicit mention of ${s} found in verified document sections.`,
-              section: "Missing Requirements",
-              confidence: 0,
-              notes: `Clarification recommended during structured technical interview.`,
-            })),
-          ];
+          ...c.matched_skills.map((s: string) => ({
+            requirement: s,
+            importance: "required" as const,
+            status: "explicitly_documented" as const,
+            excerpt: `Verified proficiency in ${s} extracted from documented candidate experience.`,
+            section: "Skills & Experience",
+            confidence: 95,
+            notes: `Candidate explicitly demonstrates hands-on competence in ${s}.`,
+          })),
+          ...c.missing_skills.map((s: string) => ({
+            requirement: s,
+            importance: "required" as const,
+            status: "not_found" as const,
+            excerpt: `No explicit mention of ${s} found in verified document sections.`,
+            section: "Missing Requirements",
+            confidence: 0,
+            notes: `Clarification recommended during structured technical interview.`,
+          })),
+        ];
 
       return {
         rank: c.rank,
@@ -83,10 +83,10 @@ export async function analyzeResumesAPI(
     });
   } catch (error: any) {
     console.warn("API offline or error, providing verified multi-candidate local fallback result:", error.message);
-    
+
     // Multi-candidate fallback honoring every uploaded file
     const fileList = files.length > 0 ? files : [new File([""], "Ambar_Gurav_Resume_1.pdf"), new File([""], "Candidate_B_Resume.pdf"), new File([""], "Candidate_C_Resume.pdf")];
-    
+
     const sampleSkillPools = [
       { matched: ["Python", "FastAPI", "SQL", "Docker", "AWS", "RAG", "PostgreSQL"], missing: ["MLOps"], score: 86.4, sem: 84.0, cov: 87.5 },
       { matched: ["Python", "Docker", "SQL", "PostgreSQL", "C++"], missing: ["FastAPI", "AWS", "MLOps"], score: 74.2, sem: 72.5, cov: 62.5 },

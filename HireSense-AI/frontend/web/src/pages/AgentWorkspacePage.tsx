@@ -355,22 +355,20 @@ export const AgentWorkspacePage: React.FC = () => {
               className={`flex gap-3 max-w-3xl ${msg.role === "user" ? "ml-auto flex-row-reverse" : ""}`}
             >
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
-                  msg.role === "user"
-                    ? "bg-primary text-white"
-                    : "bg-selected text-secondary border border-secondary/20"
-                }`}
+                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${msg.role === "user"
+                  ? "bg-primary text-white"
+                  : "bg-selected text-secondary border border-secondary/20"
+                  }`}
               >
                 {msg.role === "user" ? "YOU" : "TV"}
               </div>
 
               <div className="space-y-3 flex-1">
                 <div
-                  className={`p-4 rounded-lg text-xs leading-relaxed ${
-                    msg.role === "user"
-                      ? "bg-primary text-white"
-                      : "bg-surface-muted border border-border text-text-primary"
-                  }`}
+                  className={`p-4 rounded-lg text-xs leading-relaxed ${msg.role === "user"
+                    ? "bg-primary text-white"
+                    : "bg-surface-muted border border-border text-text-primary"
+                    }`}
                 >
                   <div className="whitespace-pre-line font-sans space-y-2">{msg.content}</div>
                 </div>
