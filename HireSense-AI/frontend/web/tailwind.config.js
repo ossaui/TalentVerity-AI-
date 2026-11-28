@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -7,22 +8,22 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: "#F8F7F2",
-        surface: "#FFFFFF",
+        background: "var(--background)",
+        surface: "var(--surface)",
         primary: {
-          DEFAULT: "#142B4A",
-          hover: "#1C3859",
+          DEFAULT: "var(--primary)",
+          hover: "var(--primary-hover)",
         },
-        secondary: "#24476B",
-        "text-primary": "#142B4A",
-        "text-secondary": "#64748B",
-        "text-muted": "#8492A6",
-        border: "#E2E7ED",
-        "surface-muted": "#F0F2F5",
-        selected: "#EAF0F7",
-        success: "#287A58",
-        warning: "#A86B24",
-        error: "#B54747",
+        secondary: "var(--secondary)",
+        "text-primary": "var(--text-primary)",
+        "text-secondary": "var(--text-secondary)",
+        "text-muted": "var(--text-muted)",
+        border: "var(--border)",
+        "surface-muted": "var(--surface-muted)",
+        selected: "var(--selected)",
+        success: "var(--success)",
+        warning: "var(--warning)",
+        error: "var(--error)",
       },
       fontFamily: {
         sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],

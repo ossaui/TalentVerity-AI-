@@ -53,6 +53,7 @@ export interface CandidateAnalysisData {
     expectedConcepts: string;
     source: string;
   }>;
+  recruiterReport?: string;
 }
 
 export interface AgentChatMessage {
