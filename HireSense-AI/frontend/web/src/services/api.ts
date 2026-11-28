@@ -3,18 +3,21 @@ import { CandidateAnalysisData } from "../types";
 const BASE_URL = import.meta.env.VITE_API_URL || "";
 
 function getAuthHeaders(): HeadersInit {
-  const token = localStorage.getItem("talentverity_token");
+  // Try both key names for backward compatibility
+  const token = localStorage.getItem("talentverity_jwt") || localStorage.getItem("talentverity_token");
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
 export async function analyzeResumesAPI(
   jobDescription: string,
   jobTitle: string,
-  files: File[]
+  files: File[],
+  workspaceId: string = "default"
 ): Promise<CandidateAnalysisData[]> {
   const formData = new FormData();
   formData.append("job_description", jobDescription);
   formData.append("job_title", jobTitle || "Target Role");
+  formData.append("workspace_id", workspaceId);
 
   files.forEach((file) => {
     formData.append("resumes", file);

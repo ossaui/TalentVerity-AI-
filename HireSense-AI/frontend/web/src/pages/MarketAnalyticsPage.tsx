@@ -40,7 +40,7 @@ export const MarketAnalyticsPage: React.FC = () => {
       ? `Workspace Documents: N = ${analyticsData.total_documents_analyzed}`
       : `Benchmark Dataset: N = ${analyticsData?.benchmark_sample_size || 250}`;
 
-  const expDistribution = [
+  const expDistribution = analyticsData?.experience_distribution || [
     { range: "0 - 2 years", pct: 15 },
     { range: "3 - 5 years", pct: 45 },
     { range: "6 - 8 years", pct: 28 },
@@ -140,9 +140,11 @@ export const MarketAnalyticsPage: React.FC = () => {
         {/* Right Column: Experience Distribution & Methodology */}
         <div className="space-y-6">
           <div className="bg-surface p-6 rounded-xl border border-border shadow-xs space-y-4">
-            <h3 className="text-sm font-bold text-text-primary">Experience Requirement Distribution</h3>
+            <h3 className="text-sm font-bold text-text-primary">
+                {analyticsData?.experience_distribution ? "Workspace Experience Distribution" : "Experience Requirement Distribution (Benchmark)"}
+              </h3>
             <div className="space-y-3">
-              {expDistribution.map((item) => (
+              {expDistribution.map((item: { range: string; pct: number }) => (
                 <div key={item.range} className="space-y-1 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-text-secondary">{item.range}</span>
