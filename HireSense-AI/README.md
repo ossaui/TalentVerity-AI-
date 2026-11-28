@@ -62,7 +62,7 @@ cd frontend/web
 npm install
 npm run dev
 ```
-- Access Vite development server at [http://localhost:5173](http://localhost:5173).
+- Access Vite development server at [http://localhost:5180](http://localhost:5180).
 
 ### 3. Preserved Legacy Streamlit Dashboard
 ```powershell

@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     app_name: str = "HireSense AI"
     environment: str = "development"
     database_url: str = "sqlite:///./hiresense.db"
-    backend_cors_origins: str = "http://localhost:8501,http://127.0.0.1:8501"
+    backend_cors_origins: str = "http://localhost:8501,http://127.0.0.1:8501,http://localhost:5180,http://127.0.0.1:5180,http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000"
     use_sentence_transformers: bool = False
     hiresense_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     openai_api_key: str | None = Field(default=None)
