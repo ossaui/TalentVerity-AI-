@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
+from app.api.auth_routes import auth_router
 from app.api.routes import router as legacy_router
 from app.api.v2_routes import v2_router
 from app.config import settings
@@ -43,6 +44,9 @@ def create_app() -> FastAPI:
 
     # Legacy endpoints: /health, /skills/catalog, /analyze
     api.include_router(legacy_router)
+
+    # Authentication endpoints: /api/v2/auth/*
+    api.include_router(auth_router)
 
     # Upgraded v2 endpoints: /api/v2/*
     api.include_router(v2_router)

@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Header } from "./components/layout/Header";
 import { NavigationTab } from "./types";
+import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthModal } from "./components/auth/AuthModal";
 
 import { LandingPage } from "./pages/LandingPage";
 import { OverviewPage } from "./pages/OverviewPage";
@@ -16,9 +18,10 @@ import { AIEvaluationPage } from "./pages/AIEvaluationPage";
 import { ReportsPage } from "./pages/ReportsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 
-export const App: React.FC = () => {
+const MainContent: React.FC = () => {
   const [currentTab, setCurrentTab] = useState<NavigationTab>("landing");
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<"signin" | "signup" | null>(null);
 
   const renderActivePage = () => {
     switch (currentTab) {
@@ -27,6 +30,7 @@ export const App: React.FC = () => {
           <LandingPage
             onOpenWorkspace={() => setCurrentTab("overview")}
             onExploreTab={(tab) => setCurrentTab(tab)}
+            onOpenAuth={(mode) => setAuthModalMode(mode)}
           />
         );
       case "overview":
@@ -75,7 +79,24 @@ export const App: React.FC = () => {
           {renderActivePage()}
         </main>
       </div>
+
+      {/* Global Auth Modal */}
+      {authModalMode && (
+        <AuthModal
+          isOpen={!!authModalMode}
+          initialMode={authModalMode}
+          onClose={() => setAuthModalMode(null)}
+        />
+      )}
     </div>
+  );
+};
+
+export const App: React.FC = () => {
+  return (
+    <AuthProvider>
+      <MainContent />
+    </AuthProvider>
   );
 };
 

@@ -15,8 +15,11 @@ import {
   Code,
 } from "lucide-react";
 import { AgentChatMessage } from "../types";
+import { MarkdownRenderer } from "../components/common/MarkdownRenderer";
+import { useAuth } from "../context/AuthContext";
 
 export const AgentWorkspacePage: React.FC = () => {
+  const { activeWorkspace } = useAuth();
   const [messages, setMessages] = useState<AgentChatMessage[]>([
     {
       id: "msg_welcome",
@@ -293,7 +296,7 @@ export const AgentWorkspacePage: React.FC = () => {
       const apiRes = await fetch("/api/v2/agents/query", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: userText, workspace_id: "default" }),
+        body: JSON.stringify({ query: userText, workspace_id: activeWorkspace?.id || "default" }),
       });
 
       if (apiRes.ok) {
@@ -365,12 +368,17 @@ export const AgentWorkspacePage: React.FC = () => {
 
               <div className="space-y-3 flex-1">
                 <div
-                  className={`p-4 rounded-lg text-xs leading-relaxed ${msg.role === "user"
-                    ? "bg-primary text-white"
-                    : "bg-surface-muted border border-border text-text-primary"
-                    }`}
+                  className={`p-4 rounded-lg text-xs leading-relaxed ${
+                    msg.role === "user"
+                      ? "bg-primary text-white"
+                      : "bg-surface border border-border text-text-primary shadow-xs"
+                  }`}
                 >
-                  <div className="whitespace-pre-line font-sans space-y-2">{msg.content}</div>
+                  {msg.role === "user" ? (
+                    <div className="whitespace-pre-line font-sans">{msg.content}</div>
+                  ) : (
+                    <MarkdownRenderer content={msg.content} />
+                  )}
                 </div>
 
                 {/* Execution Stages Badge (Assistant Only) */}

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { NavigationTab } from "../../types";
-import { Sparkles, Database, ShieldCheck, Sun, Moon } from "lucide-react";
+import { Sparkles, Database, ShieldCheck, LogIn, LogOut, User, ChevronDown } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import { AuthModal } from "../auth/AuthModal";
 
 interface HeaderProps {
   currentTab: NavigationTab;
@@ -8,26 +10,16 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ currentTab, onSelectTab }) => {
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    const saved = localStorage.getItem("talentverity_theme");
-    if (saved === "dark" || saved === "light") return saved;
-    return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  });
+  const { user, activeWorkspace, workspaces, isAuthenticated, signout, setActiveWorkspace } = useAuth();
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [showWorkspaceMenu, setShowWorkspaceMenu] = useState(false);
 
   useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-    localStorage.setItem("talentverity_theme", theme);
-  }, [theme]);
+    // Enforce light theme as required by enterprise design system
+    document.documentElement.classList.remove("dark");
+    localStorage.removeItem("talentverity_theme");
+  }, []);
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
-  };
   const tabTitles: Record<NavigationTab, { title: string; subtitle: string }> = {
     landing: { title: "Product Overview", subtitle: "Intelligence grounded in evidence" },
     overview: { title: "Intelligence Overview", subtitle: "Workspace activity and verified pipeline metrics" },
@@ -40,67 +32,112 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onSelectTab }) => {
     analytics: { title: "Market Analytics", subtitle: "Sample-based skill demand, distributions, and trends" },
     evaluation: { title: "AI Evaluation Dashboard", subtitle: "Reproducible RAG benchmarks, precision, and latency metrics" },
     reports: { title: "Reporting Engine", subtitle: "Exportable compliance, audit, and career reports" },
-    settings: { title: "Platform Settings", subtitle: "Workspace configuration and model routing" },
+    settings: { title: "Platform Settings", subtitle: "Workspace configuration and account settings" },
   };
 
   const currentInfo = tabTitles[currentTab] || { title: "Workspace", subtitle: "Verified document intelligence" };
 
   return (
-    <header className="h-16 bg-surface border-b border-border px-6 flex items-center justify-between shrink-0">
-      {/* Title & Breadcrumbs */}
-      <div>
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-medium text-text-muted uppercase tracking-wider">TalentVerity</span>
-          <span className="text-xs text-text-muted">/</span>
-          <h1 className="text-base font-semibold text-text-primary tracking-tight">{currentInfo.title}</h1>
-        </div>
-        <p className="text-xs text-text-secondary">{currentInfo.subtitle}</p>
-      </div>
-
-      {/* Header Actions */}
-      <div className="flex items-center gap-3">
-        {/* Workspace Selector */}
-        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted border border-border rounded-lg text-xs font-medium text-text-primary">
-          <Database className="w-3.5 h-3.5 text-secondary" />
-          <span>Default Workspace</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-success ml-1"></span>
+    <>
+      <header className="h-16 bg-surface border-b border-border px-6 flex items-center justify-between shrink-0">
+        {/* Title & Breadcrumbs */}
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-text-muted uppercase tracking-wider">TalentVerity</span>
+            <span className="text-xs text-text-muted">/</span>
+            <h1 className="text-base font-semibold text-text-primary tracking-tight">{currentInfo.title}</h1>
+          </div>
+          <p className="text-xs text-text-secondary">{currentInfo.subtitle}</p>
         </div>
 
-        {/* Action: Open Agent */}
-        <button
-          onClick={() => onSelectTab("agent")}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-lg shadow-sm transition-colors"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-          <span>Ask Agent</span>
-        </button>
+        {/* Header Actions */}
+        <div className="flex items-center gap-3">
+          {/* Workspace Selector */}
+          <div className="relative">
+            <button
+              onClick={() => setShowWorkspaceMenu(!showWorkspaceMenu)}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-surface border border-border rounded-lg text-xs font-medium text-text-primary transition-colors"
+            >
+              <Database className="w-3.5 h-3.5 text-secondary" />
+              <span>{activeWorkspace ? activeWorkspace.name : "Default Workspace"}</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-success ml-1"></span>
+              {workspaces.length > 1 && <ChevronDown className="w-3 h-3 text-text-muted ml-0.5" />}
+            </button>
 
-        {/* Light / Dark Mode Toggle */}
-        <button
-          onClick={toggleTheme}
-          aria-label="Toggle Light and Dark Mode"
-          title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
-          className="p-2 rounded-lg bg-surface-muted hover:bg-surface border border-border text-text-primary transition-colors flex items-center gap-1.5 text-xs"
-        >
-          {theme === "dark" ? (
-            <>
-              <Sun className="w-4 h-4 text-warning" />
-              <span className="hidden md:inline font-medium text-[11px]">Light</span>
-            </>
+            {showWorkspaceMenu && workspaces.length > 1 && (
+              <div className="absolute right-0 mt-1 w-48 bg-surface rounded-lg border border-border shadow-md py-1 z-50">
+                <div className="px-3 py-1 text-[10px] font-bold text-text-muted uppercase">Your Workspaces</div>
+                {workspaces.map((w) => (
+                  <button
+                    key={w.id}
+                    onClick={() => {
+                      setActiveWorkspace(w);
+                      setShowWorkspaceMenu(false);
+                    }}
+                    className={`w-full text-left px-3 py-1.5 text-xs flex items-center justify-between hover:bg-surface-muted transition-colors ${
+                      activeWorkspace?.id === w.id ? "text-primary font-bold bg-selected" : "text-text-primary"
+                    }`}
+                  >
+                    <span className="truncate">{w.name}</span>
+                    {w.is_default && <span className="text-[10px] text-text-muted">Default</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Action: Open Agent */}
+          <button
+            onClick={() => onSelectTab("agent")}
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-lg shadow-xs transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
+            <span>Ask Agent</span>
+          </button>
+
+          {/* User Account / Sign In */}
+          {isAuthenticated && user ? (
+            <div className="flex items-center gap-2 pl-2 border-l border-border">
+              <div
+                onClick={() => onSelectTab("settings")}
+                className="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-surface-muted cursor-pointer transition-colors"
+                title={`Signed in as ${user.email}`}
+              >
+                <div className="w-6 h-6 rounded-full bg-secondary text-white flex items-center justify-center font-bold text-[10px]">
+                  {user.full_name.charAt(0).toUpperCase()}
+                </div>
+                <span className="hidden md:inline text-xs font-semibold text-text-primary max-w-[120px] truncate">
+                  {user.full_name}
+                </span>
+              </div>
+              <button
+                onClick={signout}
+                className="p-1.5 text-text-muted hover:text-error rounded-lg hover:bg-surface-muted transition-colors"
+                title="Sign Out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
           ) : (
-            <>
-              <Moon className="w-4 h-4 text-secondary" />
-              <span className="hidden md:inline font-medium text-[11px]">Dark</span>
-            </>
+            <button
+              onClick={() => setIsAuthModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-surface hover:bg-surface-muted text-text-primary border border-border text-xs font-semibold rounded-lg transition-colors"
+            >
+              <LogIn className="w-3.5 h-3.5 text-secondary" />
+              <span>Sign In</span>
+            </button>
           )}
-        </button>
 
-        {/* Verification Status Badge */}
-        <div className="flex items-center gap-1 px-2.5 py-1 bg-selected text-secondary border border-secondary/20 rounded-lg text-[11px] font-semibold">
-          <ShieldCheck className="w-3.5 h-3.5 text-success" />
-          <span>Evidence Grounded</span>
+          {/* Verification Status Badge */}
+          <div className="hidden lg:flex items-center gap-1 px-2.5 py-1 bg-selected text-secondary border border-secondary/20 rounded-lg text-[11px] font-semibold">
+            <ShieldCheck className="w-3.5 h-3.5 text-success" />
+            <span>Evidence Grounded</span>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Authentication Modal */}
+      <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+    </>
   );
 };
