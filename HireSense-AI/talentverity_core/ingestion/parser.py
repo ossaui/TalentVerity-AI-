@@ -7,8 +7,6 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from docx import Document
-
 from talentverity_core.cleaning.cleaner import clean_text, split_sections
 from talentverity_core.ingestion.validator import validate_document_bytes
 
@@ -116,6 +114,13 @@ def _extract_pdf(content: bytes) -> tuple[list[str], bool, str | None]:
 
 def _extract_docx(content: bytes) -> str:
     """Extract paragraphs and table text from DOCX."""
+    try:
+        from docx import Document
+    except ImportError:
+        raise ImportError(
+            "python-docx is required to parse .docx documents. Please install it via: pip install python-docx"
+        )
+
     doc = Document(io.BytesIO(content))
     paragraphs = [p.text for p in doc.paragraphs if p.text.strip()]
     table_texts: list[str] = []

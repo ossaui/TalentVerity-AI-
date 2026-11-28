@@ -2,9 +2,46 @@
 
 from __future__ import annotations
 
+import math
 import re
+from collections import Counter
 from typing import Sequence
-from rank_bm25 import BM25Okapi
+
+try:
+    from rank_bm25 import BM25Okapi
+except ImportError:
+    class BM25Okapi:  # type: ignore[no-redef]
+        """Lightweight pure-Python Okapi BM25 fallback when rank_bm25 is not installed."""
+
+        def __init__(self, corpus: list[list[str]], k1: float = 1.5, b: float = 0.75) -> None:
+            self.corpus_size = len(corpus)
+            self.avgdl = sum(len(doc) for doc in corpus) / self.corpus_size if self.corpus_size > 0 else 0.0
+            self.corpus = corpus
+            self.k1 = k1
+            self.b = b
+            self.doc_freqs: list[Counter[str]] = []
+            self.idf: dict[str, float] = {}
+            self.doc_len = [len(doc) for doc in corpus]
+            nd: dict[str, int] = {}
+            for doc in corpus:
+                frequencies = Counter(doc)
+                self.doc_freqs.append(frequencies)
+                for word in frequencies.keys():
+                    nd[word] = nd.get(word, 0) + 1
+            for word, freq in nd.items():
+                self.idf[word] = math.log((self.corpus_size - freq + 0.5) / (freq + 0.5) + 1.0)
+
+        def get_scores(self, query: list[str]) -> list[float]:
+            scores = [0.0] * self.corpus_size
+            for q in query:
+                q_idf = self.idf.get(q, 0.0)
+                for i, doc_freq in enumerate(self.doc_freqs):
+                    freq = doc_freq.get(q, 0)
+                    if freq > 0:
+                        numerator = freq * (self.k1 + 1.0)
+                        denominator = freq + self.k1 * (1.0 - self.b + self.b * (self.doc_len[i] / (self.avgdl or 1.0)))
+                        scores[i] += q_idf * (numerator / denominator)
+            return scores
 
 from talentverity_core.models import DocumentChunk
 
