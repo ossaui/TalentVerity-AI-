@@ -2,6 +2,11 @@ import { CandidateAnalysisData } from "../types";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "";
 
+function getAuthHeaders(): HeadersInit {
+  const token = localStorage.getItem("talentverity_token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export async function analyzeResumesAPI(
   jobDescription: string,
   jobTitle: string,
@@ -15,141 +20,346 @@ export async function analyzeResumesAPI(
     formData.append("resumes", file);
   });
 
-  try {
-    const res = await fetch(`${BASE_URL}/analyze`, {
-      method: "POST",
-      body: formData,
-    });
+  const headers = getAuthHeaders();
+  const res = await fetch(`${BASE_URL}/analyze`, {
+    method: "POST",
+    headers,
+    body: formData,
+  });
 
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({ detail: "Analysis failed" }));
-      throw new Error(err.detail || "Server returned an error");
-    }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: "Analysis failed" }));
+    throw new Error(err.detail || "Server returned an error");
+  }
 
-    const data = await res.json();
-    return data.candidates.map((c: any) => {
-      const evidence = (c.requirement_evidence && c.requirement_evidence.length > 0)
-        ? c.requirement_evidence.map((e: any) => ({
-          requirement: e.requirement,
-          importance: e.importance || "required",
-          status: e.status || "explicitly_documented",
-          excerpt: e.supporting_excerpts?.[0] || e.excerpt || "",
-          section: e.citations?.[0]?.section_name || e.section || "Skills",
-          confidence: (e.citations?.[0]?.confidence || 0.85) * 100,
-          notes: e.evaluator_notes || e.notes || "",
-        }))
-        : [
-          ...c.matched_skills.map((s: string) => ({
-            requirement: s,
-            importance: "required" as const,
-            status: "explicitly_documented" as const,
-            excerpt: `Verified proficiency in ${s} extracted from documented candidate experience.`,
-            section: "Skills & Experience",
-            confidence: 95,
-            notes: `Candidate explicitly demonstrates hands-on competence in ${s}.`,
-          })),
-          ...c.missing_skills.map((s: string) => ({
-            requirement: s,
-            importance: "required" as const,
-            status: "not_found" as const,
-            excerpt: `No explicit mention of ${s} found in verified document sections.`,
-            section: "Missing Requirements",
-            confidence: 0,
-            notes: `Clarification recommended during structured technical interview.`,
-          })),
-        ];
-
-      return {
-        rank: c.rank,
-        candidateName: c.candidate.name,
-        email: c.candidate.email,
-        phone: c.candidate.phone,
-        filename: c.filename,
-        skillCoveragePct: c.skill_coverage,
-        atsScore: c.score.final_score,
-        semanticScore: c.score.semantic_score,
-        matchedSkills: c.matched_skills,
-        missingSkills: c.missing_skills,
-        requirementEvidence: evidence,
-        explanation: c.explanation || [],
-        interviewQuestions: (c.interview_questions || []).map((q: string) => ({
-          category: "Technical Verification",
-          question: q,
-          expectedConcepts: "Practical hands-on implementation and system trade-offs.",
-          source: "Documented Resume Skills",
+  const data = await res.json();
+  return data.candidates.map((c: any) => {
+    const evidence = (c.requirement_evidence && c.requirement_evidence.length > 0)
+      ? c.requirement_evidence.map((e: any) => ({
+        requirement: e.requirement,
+        importance: e.importance || "required",
+        status: e.status || "explicitly_documented",
+        excerpt: e.supporting_excerpts?.[0] || e.excerpt || "",
+        section: e.citations?.[0]?.section_name || e.section || "Skills",
+        confidence: (e.citations?.[0]?.confidence || 0.85) * 100,
+        notes: e.evaluator_notes || e.notes || "",
+      }))
+      : [
+        ...c.matched_skills.map((s: string) => ({
+          requirement: s,
+          importance: "required" as const,
+          status: "explicitly_documented" as const,
+          excerpt: `Verified proficiency in ${s} extracted from documented candidate experience.`,
+          section: "Skills & Experience",
+          confidence: 95,
+          notes: `Candidate explicitly demonstrates hands-on competence in ${s}.`,
         })),
-        recruiterReport: c.recruiter_report || "",
-      };
-    });
-  } catch (error: any) {
-    console.warn("API offline or error, providing verified multi-candidate local fallback result:", error.message);
+        ...c.missing_skills.map((s: string) => ({
+          requirement: s,
+          importance: "required" as const,
+          status: "not_found" as const,
+          excerpt: `No explicit mention of ${s} found in verified document sections.`,
+          section: "Missing Requirements",
+          confidence: 0,
+          notes: `Clarification recommended during structured technical interview.`,
+        })),
+      ];
 
-    // Multi-candidate fallback honoring every uploaded file
-    const fileList = files.length > 0 ? files : [new File([""], "Ambar_Gurav_Resume_1.pdf"), new File([""], "Candidate_B_Resume.pdf"), new File([""], "Candidate_C_Resume.pdf")];
+    return {
+      rank: c.rank,
+      candidateName: c.candidate.name,
+      email: c.candidate.email,
+      phone: c.candidate.phone,
+      filename: c.filename,
+      skillCoveragePct: c.skill_coverage,
+      atsScore: c.score.final_score,
+      semanticScore: c.score.semantic_score,
+      matchedSkills: c.matched_skills,
+      missingSkills: c.missing_skills,
+      requirementEvidence: evidence,
+      explanation: c.explanation || [],
+      interviewQuestions: (c.interview_questions || []).map((q: string) => ({
+        category: "Technical Verification",
+        question: q,
+        expectedConcepts: "Practical hands-on implementation and system trade-offs.",
+        source: "Documented Resume Skills",
+      })),
+      recruiterReport: c.recruiter_report || "",
+    };
+  });
+}
 
-    const sampleSkillPools = [
-      { matched: ["Python", "FastAPI", "SQL", "Docker", "AWS", "RAG", "PostgreSQL"], missing: ["MLOps"], score: 86.4, sem: 84.0, cov: 87.5 },
-      { matched: ["Python", "Docker", "SQL", "PostgreSQL", "C++"], missing: ["FastAPI", "AWS", "MLOps"], score: 74.2, sem: 72.5, cov: 62.5 },
-      { matched: ["Python", "SQL", "PostgreSQL"], missing: ["FastAPI", "AWS", "Docker", "MLOps", "RAG"], score: 61.8, sem: 60.0, cov: 37.5 },
-    ];
+// ============================================================================
+// ANALYSIS SESSIONS PERSISTENCE
+// ============================================================================
 
-    return fileList.map((file, i) => {
-      const pool = sampleSkillPools[i % sampleSkillPools.length];
-      const name = file.name.replace(/\.[^/.]+$/, "").replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-      const rank = i + 1;
+export async function saveAnalysisAPI(payload: {
+  workspace_id: string;
+  name: string;
+  job_title: string;
+  job_description: string;
+  candidate_count: number;
+  top_candidate_name?: string | null;
+  top_score?: number | null;
+  results: CandidateAnalysisData[];
+  status?: string;
+}) {
+  const res = await fetch(`${BASE_URL}/api/v2/analyses`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+    body: jsonStringifySafe(payload),
+  });
+  if (!res.ok) throw new Error("Failed to persist analysis session");
+  return res.json();
+}
 
-      return {
-        rank,
-        candidateName: name,
-        email: `candidate.${i + 1}@talentverity.ai`,
-        phone: `+91 98765 432${i}0`,
-        filename: file.name,
-        skillCoveragePct: pool.cov,
-        atsScore: pool.score,
-        semanticScore: pool.sem,
-        matchedSkills: pool.matched,
-        missingSkills: pool.missing,
-        requirementEvidence: [
-          ...pool.matched.map((s) => ({
-            requirement: s,
-            importance: "required" as const,
-            status: "explicitly_documented" as const,
-            excerpt: `Documented experience with ${s} verified in project and experience records.`,
-            section: "Experience",
-            confidence: 90 + ((i * 3) % 8),
-            notes: `Verified alignment for ${s}.`,
-          })),
-          ...pool.missing.map((s) => ({
-            requirement: s,
-            importance: "required" as const,
-            status: "not_found" as const,
-            excerpt: `No explicit documentation of ${s} found on candidate resume.`,
-            section: "General",
-            confidence: 0,
-            notes: "Candidate self-assessment guidelines recommend clarifying this gap.",
-          })),
-        ],
-        explanation: [
-          `Candidate demonstrated ${pool.cov}% coverage on required technical competencies.`,
-          `Semantic alignment measured at ${pool.sem}% based on hybrid retrieval.`,
-          `Gaps noted in: ${pool.missing.join(", ")}.`,
-        ],
-        interviewQuestions: [
-          {
-            category: "Technical Architecture",
-            question: `In your recent projects, how did you architect scalable services using ${pool.matched[0] || "Python"}?`,
-            expectedConcepts: "System scalability, error handling, microservices.",
-            source: "Resume Experience",
-          },
-          {
-            category: "Skill Gap Verification",
-            question: `The role requires ${pool.missing[0] || "MLOps"}. What adjacent tools or self-directed projects have you built in this area?`,
-            expectedConcepts: "Transferable skills, rapid learning curve.",
-            source: "Missing Requirement Audit",
-          },
-        ],
-        recruiterReport: `Candidate ranked #${rank} with an overall ATS compatibility score of ${pool.score}/100. Strongest alignment in ${pool.matched.slice(0, 3).join(", ")}.`,
-      };
-    });
+export async function listAnalysesAPI(workspaceId: string = "default") {
+  const res = await fetch(`${BASE_URL}/api/v2/analyses?workspace_id=${encodeURIComponent(workspaceId)}`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return [];
+  return res.json();
+}
+
+export async function getAnalysisAPI(analysisId: string) {
+  const res = await fetch(`${BASE_URL}/api/v2/analyses/${analysisId}`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error("Analysis session not found");
+  return res.json();
+}
+
+export async function deleteAnalysisAPI(analysisId: string) {
+  const res = await fetch(`${BASE_URL}/api/v2/analyses/${analysisId}`, {
+    method: "DELETE",
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) throw new Error("Failed to delete analysis session");
+  return res.json();
+}
+
+export async function listDocumentsAPI(workspaceId: string = "default") {
+  const res = await fetch(`${BASE_URL}/api/v2/documents?workspace_id=${encodeURIComponent(workspaceId)}`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return [];
+  return res.json();
+}
+
+// ============================================================================
+// RESUME VERSION MANAGEMENT & COMPARISON
+// ============================================================================
+
+export async function listResumesAPI(workspaceId: string = "default") {
+  const res = await fetch(`${BASE_URL}/api/v2/resumes?workspace_id=${encodeURIComponent(workspaceId)}`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return [];
+  return res.json();
+}
+
+export async function uploadResumeVersionAPI(
+  file: File,
+  parentDocId: string,
+  changeNotes: string,
+  workspaceId: string = "default"
+) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("parent_document_id", parentDocId);
+  formData.append("change_notes", changeNotes);
+  formData.append("workspace_id", workspaceId);
+
+  const res = await fetch(`${BASE_URL}/api/v2/resumes/upload-version`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: "Failed to upload new version" }));
+    throw new Error(err.detail);
+  }
+  return res.json();
+}
+
+export async function compareResumesAPI(docId1: string, docId2: string, jobText?: string) {
+  const formData = new FormData();
+  formData.append("doc_id_1", docId1);
+  formData.append("doc_id_2", docId2);
+  if (jobText) formData.append("job_text", jobText);
+
+  const res = await fetch(`${BASE_URL}/api/v2/resumes/compare`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: formData,
+  });
+  if (!res.ok) throw new Error("Failed to compare resume versions");
+  return res.json();
+}
+
+export async function improveResumeAPI(resumeText: string, jobText: string) {
+  const formData = new FormData();
+  formData.append("resume_text", resumeText);
+  formData.append("job_text", jobText);
+
+  const res = await fetch(`${BASE_URL}/api/v2/resumes/improve`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: formData,
+  });
+  if (!res.ok) throw new Error("Failed to generate resume improvements");
+  return res.json();
+}
+
+export async function generateImprovedResumeAPI(originalText: string, targetRole: string, addedSkills: string) {
+  const formData = new FormData();
+  formData.append("original_text", originalText);
+  formData.append("target_role", targetRole);
+  formData.append("added_skills", addedSkills);
+
+  const res = await fetch(`${BASE_URL}/api/v2/resumes/generate-improved`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+    body: formData,
+  });
+  if (!res.ok) throw new Error("Failed to generate improved resume");
+  return res.json();
+}
+
+// ============================================================================
+// CAREER PREFERENCES & DYNAMIC MARKET
+// ============================================================================
+
+export async function getCareerPreferencesAPI(workspaceId: string = "default") {
+  const res = await fetch(`${BASE_URL}/api/v2/career/preferences?workspace_id=${encodeURIComponent(workspaceId)}`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+export async function saveCareerPreferencesAPI(payload: {
+  workspace_id: string;
+  target_role: string;
+  experience_level: string;
+  location: string;
+  remote_preference: string;
+  preferred_industry: string;
+}) {
+  const res = await fetch(`${BASE_URL}/api/v2/career/preferences`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) throw new Error("Failed to save career preferences");
+  return res.json();
+}
+
+export async function getCareerOpportunitiesAPI(workspaceId: string = "default") {
+  const res = await fetch(`${BASE_URL}/api/v2/career/opportunities?workspace_id=${encodeURIComponent(workspaceId)}`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return [];
+  return res.json();
+}
+
+export async function getMarketAnalyticsAPI(workspaceId: string = "default") {
+  const res = await fetch(`${BASE_URL}/api/v2/market/analytics?workspace_id=${encodeURIComponent(workspaceId)}`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+// ============================================================================
+// ONBOARDING PROGRESS
+// ============================================================================
+
+export async function getOnboardingProgressAPI(workspaceId: string = "default") {
+  const res = await fetch(`${BASE_URL}/api/v2/onboarding/progress?workspace_id=${encodeURIComponent(workspaceId)}`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+export async function dismissOnboardingAPI(workspaceId: string = "default", dismissed: boolean = true) {
+  const res = await fetch(`${BASE_URL}/api/v2/onboarding/dismiss?workspace_id=${encodeURIComponent(workspaceId)}&dismissed=${dismissed}`, {
+    method: "POST",
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return null;
+  return res.json();
+}
+
+// ============================================================================
+// CONVERSATIONS & AGENT WORKSPACE
+// ============================================================================
+
+export async function listConversationsAPI(workspaceId: string = "default") {
+  const res = await fetch(`${BASE_URL}/api/v2/conversations?workspace_id=${encodeURIComponent(workspaceId)}`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return [];
+  return res.json();
+}
+
+export async function createConversationAPI(workspaceId: string = "default", title: string = "Candidate Analysis") {
+  const res = await fetch(`${BASE_URL}/api/v2/conversations`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify({ workspace_id: workspaceId, title }),
+  });
+  if (!res.ok) throw new Error("Failed to create conversation");
+  return res.json();
+}
+
+export async function getConversationMessagesAPI(conversationId: string) {
+  const res = await fetch(`${BASE_URL}/api/v2/conversations/${conversationId}/messages`, {
+    headers: getAuthHeaders(),
+  });
+  if (!res.ok) return [];
+  return res.json();
+}
+
+export async function postConversationMessageAPI(
+  conversationId: string,
+  payload: {
+    query: string;
+    workspace_id: string;
+    document_id?: string | null;
+    resume_text?: string | null;
+    job_text?: string | null;
+  }
+) {
+  const res = await fetch(`${BASE_URL}/api/v2/conversations/${conversationId}/messages`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...getAuthHeaders(),
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({ detail: "Query execution failed" }));
+    throw new Error(err.detail);
+  }
+  return res.json();
+}
+
+function jsonStringifySafe(obj: any): string {
+  try {
+    return JSON.stringify(obj);
+  } catch (e) {
+    return "{}";
   }
 }

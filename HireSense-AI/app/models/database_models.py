@@ -39,6 +39,8 @@ class Workspace(Base):
     name: Mapped[str] = mapped_column(String(255), default="Default Workspace")
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     is_default: Mapped[bool] = mapped_column(Boolean, default=True)
+    career_preferences_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    onboarding_dismissed: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
     owner: Mapped[User] = relationship(back_populates="workspaces")
@@ -60,6 +62,10 @@ class DocumentRecord(Base):
     char_count: Mapped[int] = mapped_column(Integer, default=0)
     content_hash: Mapped[str] = mapped_column(String(64), index=True)
     status: Mapped[str] = mapped_column(String(50), default="ready")
+    parent_document_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    change_notes: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    is_primary: Mapped[bool] = mapped_column(Boolean, default=False)
     raw_text: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
@@ -121,6 +127,8 @@ class AnalysisRecord(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True, index=True)
     workspace_id: Mapped[str] = mapped_column(ForeignKey("workspaces.id"), index=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    name: Mapped[str] = mapped_column(String(255), default="Untitled Analysis")
+    status: Mapped[str] = mapped_column(String(50), default="completed")
     job_title: Mapped[str] = mapped_column(String(255))
     job_description: Mapped[str] = mapped_column(Text)
     candidate_count: Mapped[int] = mapped_column(Integer, default=0)
@@ -128,6 +136,7 @@ class AnalysisRecord(Base):
     top_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     results_json: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now, onupdate=utc_now)
 
     workspace: Mapped[Workspace] = relationship(back_populates="analyses")
     user: Mapped[User] = relationship(back_populates="analyses")

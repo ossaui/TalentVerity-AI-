@@ -37,3 +37,9 @@ htmlcov/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Agent and IDE local directories
+.agent/
+.agents/
+.gemini/
+.gsd/

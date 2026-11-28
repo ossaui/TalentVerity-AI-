@@ -10,6 +10,7 @@ export type NavigationTab =
   | "analytics"
   | "evaluation"
   | "reports"
+  | "guide"
   | "settings";
 
 export interface DocumentRecord {

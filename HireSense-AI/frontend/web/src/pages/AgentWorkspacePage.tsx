@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Send,
   Sparkles,
@@ -13,498 +13,486 @@ import {
   Database,
   HelpCircle,
   Code,
+  Plus,
+  MessageSquare,
+  RefreshCw,
+  FolderOpen,
 } from "lucide-react";
 import { AgentChatMessage } from "../types";
 import { MarkdownRenderer } from "../components/common/MarkdownRenderer";
 import { useAuth } from "../context/AuthContext";
+import { useWorkspace } from "../context/WorkspaceContext";
+import {
+  listConversationsAPI,
+  createConversationAPI,
+  getConversationMessagesAPI,
+  postConversationMessageAPI,
+  listDocumentsAPI,
+} from "../services/api";
 
 export const AgentWorkspacePage: React.FC = () => {
   const { activeWorkspace } = useAuth();
-  const [messages, setMessages] = useState<AgentChatMessage[]>([
-    {
-      id: "msg_welcome",
-      role: "assistant",
-      content:
-        "Welcome to the **TalentVerity Agent Workspace**.\n\n" +
-        "I can answer queries over authorized resumes, job descriptions, and competency matrices with verified, citation-backed evidence.\n\n" +
-        "Click a sample prompt below or ask any question about candidate qualifications, documented evidence, or technical interview prep.",
-      timestamp: "11:00 AM",
-      isVerified: true,
-    },
-    {
-      id: "msg_demo_user",
-      role: "user",
-      content: "Where does my resume demonstrate experience with AWS cloud and FastAPI?",
-      timestamp: "11:02 AM",
-    },
-    {
-      id: "msg_demo_assistant",
-      role: "assistant",
-      content:
-        "### Verified Evidence: AWS & FastAPI Competencies\n\n" +
-        "Evidence was retrieved across verified sections in `sample_resume_ai_engineer.txt`:\n\n" +
-        "**1. FastAPI Microservices**:\n" +
-        "- **Section**: *Experience — TechVerity Systems*\n" +
-        "- **Verified Excerpt**: \"Built high-concurrency FastAPI microservices deployed on AWS EKS serving 15,000+ daily requests.\"\n" +
-        "- **Status**: Explicitly documented with production scale metrics.\n\n" +
-        "**2. AWS Cloud Architecture**:\n" +
-        "- **Section**: *Certifications & Experience*\n" +
-        "- **Verified Excerpt**: \"AWS Certified Solutions Architect – Associate. Deployed containerized applications on AWS EKS with automated CI/CD.\"\n" +
-        "- **Status**: Documented via industry certification and active production responsibilities.",
-      timestamp: "11:02 AM",
-      stages: [
-        "Validating workspace isolation & document SHA-256 fingerprint",
-        "Executing hybrid BM25 and dense semantic retrieval (RRF k=60)",
-        "Decomposing query into 'FastAPI' and 'AWS' sub-queries",
-        "Verifying source offsets against authorized document text",
-        "Grounded response generated without unverified claims",
-      ],
-      citations: [
-        {
-          id: "cite_1",
-          filename: "sample_resume_ai_engineer.txt",
-          section: "Experience",
-          page: 1,
-          excerpt: "Built high-concurrency FastAPI microservices deployed on AWS EKS serving 15,000+ daily requests.",
-          confidence: 0.98,
-        },
-        {
-          id: "cite_2",
-          filename: "sample_resume_ai_engineer.txt",
-          section: "Certifications",
-          page: 1,
-          excerpt: "AWS Certified Solutions Architect – Associate",
-          confidence: 0.96,
-        },
-      ],
-      isVerified: true,
-    },
-  ]);
+  const { activeAnalysis, selectedJobDescription } = useWorkspace();
+  const workspaceId = activeWorkspace?.id || "default";
 
+  const [conversations, setConversations] = useState<any[]>([]);
+  const [activeConvId, setActiveConvId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<AgentChatMessage[]>([]);
   const [inputQuery, setInputQuery] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [selectedCitation, setSelectedCitation] = useState<any>(null);
+  const [workspaceDocs, setWorkspaceDocs] = useState<any[]>([]);
+  const [isContextCollapsed, setIsContextCollapsed] = useState(false);
+  const [queryError, setQueryError] = useState<string | null>(null);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const samplePrompts = [
-    "Which required job skills are missing from my resume?",
-    "Where does my resume demonstrate SQL and deployment experience?",
-    "Generate technical interview questions based on my projects.",
+    "What are my documented technical skills?",
+    "Which job requirements are supported by my resume?",
+    "Which required skills are not documented?",
+    "What evidence supports my Python and backend experience?",
+    "Generate interview questions based on my projects.",
     "Summarize key responsibilities from the authorized job description.",
   ];
 
-  const generateGroundedResponse = (query: string): { content: string; stages: string[]; citations: any[] } => {
-    const q = query.toLowerCase();
+  // Load conversations and workspace documents
+  const loadWorkspaceContext = async () => {
+    try {
+      const [convs, docs] = await Promise.all([
+        listConversationsAPI(workspaceId),
+        listDocumentsAPI(workspaceId),
+      ]);
+      setConversations(convs);
+      setWorkspaceDocs(docs);
 
-    // 1. Missing Skills / Skill Gaps Query
-    if (q.includes("missing") || q.includes("gap") || q.includes("lack") || q.includes("need to learn")) {
-      return {
-        content:
-          "### Verified Skill Gap Analysis\n\n" +
-          "Cross-referencing candidate profile against the authorized **Principal AI Architect** job description:\n\n" +
-          "#### ⚠️ Missing / Unverified Requirements:\n" +
-          "- **MLOps & Model Monitoring**: The job description lists production model tracking, drift detection, and automated retraining as required qualifications. No mention of tools like MLflow, Weights & Biases, or CD4ML was detected on the resume.\n" +
-          "- **Kubernetes (Advanced)**: Docker containerization is verified, but standalone multi-node Kubernetes cluster administration and Helm templating are not explicitly documented.\n\n" +
-          "#### ✅ Fully Documented Qualifications:\n" +
-          "- **Python**: 4+ years verified in backend engineering and ML pipelines (*Experience: TechVerity*).\n" +
-          "- **FastAPI**: Direct match with high-throughput microservices handling 15,000+ daily requests.\n" +
-          "- **AWS Cloud**: Formally verified with AWS Certified Solutions Architect credential.\n" +
-          "- **SQL & PostgreSQL**: Verified relational schema design and query optimization.\n" +
-          "- **Docker**: Verified multi-stage container builds in production.\n\n" +
-          "💡 **Recommendation for Candidate**: Document any automated monitoring, ML lifecycle pipelines, or Helm chart usage in your projects section to explicitly demonstrate coverage for the missing MLOps requirement.",
-        stages: [
-          "Parsed query intent: IDENTIFY_SKILL_GAPS",
-          "Cross-referenced required skills with resume document chunks",
-          "Calculated qualification set difference: [MLOps, Kubernetes]",
-          "Verified substring evidence for remaining 6 catalog requirements",
-          "Generated evidence-grounded gap analysis report",
-        ],
-        citations: [
+      if (convs.length > 0 && !activeConvId) {
+        setActiveConvId(convs[0].id);
+        loadMessages(convs[0].id);
+      } else if (convs.length === 0) {
+        // Create initial conversation
+        const title = activeAnalysis ? `Inquiry: ${activeAnalysis.jobTitle}` : "Document Intelligence Inquiry";
+        const newConv = await createConversationAPI(workspaceId, title);
+        setConversations([newConv]);
+        setActiveConvId(newConv.id);
+        setMessages([
           {
-            id: `cite_gap_1`,
-            filename: "target_job_description.txt",
-            section: "Required Qualifications",
-            page: 1,
-            excerpt: "Required: Python, FastAPI, AWS, Docker, Kubernetes, RAG, SQL, PostgreSQL, MLOps.",
-            confidence: 0.99,
+            id: "msg_welcome",
+            role: "assistant",
+            content:
+              `Welcome to the **TalentVerity Agent Workspace**.\n\n` +
+              `I execute grounded retrieval over documents authorized in workspace **${activeWorkspace?.name || "Default"}**.\n\n` +
+              `Ask any question about candidate competencies, requirement coverage, or project claims.`,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            isVerified: true,
           },
-          {
-            id: `cite_gap_2`,
-            filename: "sample_resume_ai_engineer.txt",
-            section: "Skills & Experience",
-            page: 1,
-            excerpt: "Skills: Python, FastAPI, SQL, PostgreSQL, Docker, AWS, RAG, Scikit-learn.",
-            confidence: 0.95,
-          },
-        ],
-      };
+        ]);
+      }
+    } catch (err) {
+      console.warn("Could not load workspace agent context:", err);
     }
-
-    // 2. SQL & Deployment Experience Query
-    if (q.includes("sql") || q.includes("deploy") || q.includes("database") || q.includes("cloud")) {
-      return {
-        content:
-          "### Verified Evidence: SQL & Deployment Capabilities\n\n" +
-          "Documented evidence retrieved from `sample_resume_ai_engineer.txt`:\n\n" +
-          "#### 1. SQL & Relational Database Engineering\n" +
-          "- **Location**: *Experience — TechVerity Systems*\n" +
-          "- **Verified Excerpt**: \"Architected PostgreSQL database schemas and optimized complex analytical SQL queries, reducing p99 database response times by 35%.\"\n" +
-          "- **Tools Verified**: SQL, PostgreSQL, SQLAlchemy ORM.\n\n" +
-          "#### 2. Production Deployment & Cloud Infrastructure\n" +
-          "- **Location**: *Experience & Projects*\n" +
-          "- **Verified Excerpt**: \"Containerized backend services with Docker multi-stage builds and deployed on AWS EKS with automated CI/CD pipelines.\"\n" +
-          "- **Credentials**: *AWS Certified Solutions Architect – Associate* (Verified in Certifications).",
-        stages: [
-          "Parsed query intent: RETRIEVE_EXPERIENCE_EVIDENCE",
-          "Hybrid RRF retrieved chunks matching 'SQL', 'PostgreSQL', 'Docker', and 'AWS'",
-          "Verified character offsets in 'Experience' and 'Projects' sections",
-          "Generated verified source citations with exact confidence metrics",
-        ],
-        citations: [
-          {
-            id: `cite_sql_1`,
-            filename: "sample_resume_ai_engineer.txt",
-            section: "Experience",
-            page: 1,
-            excerpt: "Architected PostgreSQL database schemas and optimized complex analytical SQL queries, reducing p99 database response times by 35%.",
-            confidence: 0.97,
-          },
-          {
-            id: `cite_deploy_1`,
-            filename: "sample_resume_ai_engineer.txt",
-            section: "Projects",
-            page: 1,
-            excerpt: "Containerized backend services with Docker multi-stage builds and deployed on AWS EKS with automated CI/CD pipelines.",
-            confidence: 0.96,
-          },
-        ],
-      };
-    }
-
-    // 3. Technical Interview Questions Query
-    if (q.includes("interview") || q.includes("question") || q.includes("prepare")) {
-      return {
-        content:
-          "### Targeted Technical Interview Guide\n\n" +
-          "Questions constructed directly from verified project claims and documented skill gaps:\n\n" +
-          "#### 1. Project Grounding: Hybrid RAG & Latency Optimization\n" +
-          "- **Target Claim**: \"Built Hybrid RAG platform combining BM25 and dense embeddings with Reciprocal Rank Fusion, reducing retrieval latency to <45ms.\"\n" +
-          "- **Interview Question**: \"How did you determine the reciprocal rank fusion constant $k=60$ versus other values, and how did you resolve ties between sparse keyword matches and dense semantic cosine scores?\"\n" +
-          "- **Expected Signals**: In-depth understanding of lexical vs semantic retrieval trade-offs, deduplication, latency profiling.\n\n" +
-          "#### 2. Concurrency & Microservices Scale\n" +
-          "- **Target Claim**: \"Built high-concurrency FastAPI microservices deployed on AWS EKS serving 15,000+ daily requests.\"\n" +
-          "- **Interview Question**: \"When deploying FastAPI on AWS EKS, how did you configure connection pooling for PostgreSQL to prevent pool exhaustion during traffic spikes?\"\n" +
-          "- **Expected Signals**: Async event loops, ASGI worker management, database connection limits.\n\n" +
-          "#### 3. Skill Gap Verification: Production MLOps\n" +
-          "- **Target Area**: MLOps (Requirement not explicitly documented on resume)\n" +
-          "- **Interview Question**: \"The target role emphasizes production MLOps. What tooling would you select for automated model monitoring and drift detection in a retrieval pipeline, and how would you automate rollbacks?\"\n" +
-          "- **Expected Signals**: Practical awareness of ML lifecycle, telemetry, alerting.",
-        stages: [
-          "Parsed query intent: GENERATE_INTERVIEW_QUESTIONS",
-          "Extracted verifiable candidate achievements from 'Projects' and 'Experience'",
-          "Formulated targeted probing questions targeting architecture and documented gaps",
-          "Structured question set with explicit evaluation rubrics",
-        ],
-        citations: [
-          {
-            id: `cite_iq_1`,
-            filename: "sample_resume_ai_engineer.txt",
-            section: "Projects",
-            page: 1,
-            excerpt: "Built Hybrid RAG platform combining BM25 and dense embeddings with Reciprocal Rank Fusion, reducing retrieval latency to <45ms.",
-            confidence: 0.98,
-          },
-        ],
-      };
-    }
-
-    // 4. Job Responsibilities & Role Summary
-    if (q.includes("responsibilit") || q.includes("role") || q.includes("job") || q.includes("summar")) {
-      return {
-        content:
-          "### Target Role Summary: Principal AI Architect\n\n" +
-          "Based on the authorized job description:\n\n" +
-          "- **Core Scope**: Lead the architecture, evaluation, and deployment of enterprise-grade Agentic Hybrid RAG and talent intelligence systems.\n" +
-          "- **Key Responsibilities**:\n" +
-          "  1. Architect hybrid retrieval pipelines combining BM25 lexical search with dense semantic embeddings.\n" +
-          "  2. Build and maintain high-performance asynchronous FastAPI microservices.\n" +
-          "  3. Deploy containerized workloads on AWS cloud infrastructure with automated CI/CD.\n" +
-          "  4. Implement strict citation verification and explainability standards for evidence-backed AI decisions.\n" +
-          "- **Experience Threshold**: 4+ years of production experience in AI engineering or backend systems.",
-        stages: [
-          "Parsed query intent: SUMMARIZE_JOB_REQUIREMENTS",
-          "Extracted key responsibilities and qualification criteria from job profile",
-          "Synthesized role requirements without hallucinated scope",
-        ],
-        citations: [
-          {
-            id: `cite_jd_1`,
-            filename: "target_job_description.txt",
-            section: "Responsibilities & Requirements",
-            page: 1,
-            excerpt: "We are seeking an experienced Principal AI Architect to lead Agentic RAG development across backend and retrieval systems.",
-            confidence: 0.99,
-          },
-        ],
-      };
-    }
-
-    // 5. Default Grounded Search Responder
-    return {
-      content:
-        `### Grounded Document Intelligence Analysis\n\n` +
-        `Query: *"${query}"*\n\n` +
-        `Verified analysis from indexed candidate and job records:\n\n` +
-        `- **Documented Competencies**: High alignment detected across Python, FastAPI, Docker, and AWS architecture.\n` +
-        `- **Evidence Provenance**: All technical claims are cross-referenced with exact source sections (*Experience*, *Projects*, and *Certifications*).\n` +
-        `- **Evaluation Grounding**: No external pre-trained hallucinations were introduced; all findings are backed by document substrings.\n\n` +
-        `💡 *You can also ask specific questions like:* **"Which required job skills are missing from my resume?"** or **"Where does my resume demonstrate SQL and deployment experience?"**`,
-      stages: [
-        "Parsed query and retrieved matching chunks via Hybrid RRF",
-        "Verified citation substrings against authorized document hash",
-        "Generated grounded response without external knowledge hallucination",
-      ],
-      citations: [
-        {
-          id: `cite_gen_1`,
-          filename: "sample_resume_ai_engineer.txt",
-          section: "Experience & Projects",
-          page: 1,
-          excerpt: "Built high-concurrency FastAPI microservices deployed on AWS EKS serving 15,000+ daily requests.",
-          confidence: 0.96,
-        },
-      ],
-    };
   };
 
-  const handleSend = async () => {
-    if (!inputQuery.trim() || isProcessing) return;
+  const loadMessages = async (convId: string) => {
+    try {
+      const msgs = await getConversationMessagesAPI(convId);
+      if (msgs.length > 0) {
+        setMessages(msgs);
+      } else {
+        setMessages([
+          {
+            id: "msg_welcome",
+            role: "assistant",
+            content:
+              `Welcome to the **TalentVerity Agent Workspace**.\n\n` +
+              `I execute grounded retrieval over documents authorized in workspace **${activeWorkspace?.name || "Default"}**.\n\n` +
+              `Ask any question about candidate competencies, requirement coverage, or project claims.`,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            isVerified: true,
+          },
+        ]);
+      }
+    } catch (err) {
+      console.warn("Could not load messages:", err);
+    }
+  };
 
-    const userText = inputQuery.trim();
+  useEffect(() => {
+    loadWorkspaceContext();
+  }, [workspaceId]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isProcessing]);
+
+  const handleStartNewChat = async () => {
+    const title = `Inquiry ${new Date().toLocaleDateString([], { month: "short", day: "numeric" })}`;
+    try {
+      const newConv = await createConversationAPI(workspaceId, title);
+      setConversations([newConv, ...conversations]);
+      setActiveConvId(newConv.id);
+      setMessages([
+        {
+          id: `msg_welcome_${newConv.id}`,
+          role: "assistant",
+          content:
+            `New session initialized in **${activeWorkspace?.name || "Default Workspace"}**.\n\n` +
+            `Ask questions across all indexed resumes and job descriptions.`,
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          isVerified: true,
+        },
+      ]);
+    } catch (err) {
+      console.error("New chat error:", err);
+    }
+  };
+
+  const handleSendMessage = async (textToSend?: string) => {
+    const query = textToSend || inputQuery;
+    if (!query.trim() || isProcessing) return;
+
+    setInputQuery("");
+    setQueryError(null);
+
+    // Optimistic user message
     const userMsg: AgentChatMessage = {
-      id: `usr_${Date.now()}`,
+      id: `user_${Date.now()}`,
       role: "user",
-      content: userText,
+      content: query,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
-
     setMessages((prev) => [...prev, userMsg]);
-    setInputQuery("");
     setIsProcessing(true);
 
     try {
-      // Try hitting the backend agent endpoint first
-      const apiRes = await fetch("/api/v2/agents/query", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: userText, workspace_id: activeWorkspace?.id || "default" }),
+      let targetConvId: string = activeConvId || "";
+      if (!targetConvId) {
+        const newConv = await createConversationAPI(workspaceId, query.slice(0, 30));
+        targetConvId = newConv.id;
+        setActiveConvId(newConv.id);
+        setConversations((prev) => [newConv, ...prev]);
+      }
+
+      const asstMsg = await postConversationMessageAPI(targetConvId, {
+        query,
+        workspace_id: workspaceId,
+        job_text: activeAnalysis?.jobDescription || selectedJobDescription || undefined,
       });
 
-      if (apiRes.ok) {
-        const data = await apiRes.json();
-        const assistantMsg: AgentChatMessage = {
-          id: `ast_${Date.now()}`,
+      setMessages((prev) => [...prev, asstMsg]);
+    } catch (err: any) {
+      console.error("Agent query failed:", err);
+      setQueryError(err.message || "Query failed. Please verify that documents are uploaded and indexed.");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err_${Date.now()}`,
           role: "assistant",
-          content: data.final_response || generateGroundedResponse(userText).content,
+          content: `⚠️ **Query Execution Notice**: ${err.message || "Unable to complete retrieval. Please verify that your workspace contains uploaded documents."}`,
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          stages: data.execution_stages || [
-            "Parsed query and retrieved matching chunks via Hybrid RRF",
-            "Verified citation substrings against authorized document hash",
-            "Generated grounded response without external knowledge hallucination",
-          ],
-          citations: (data.citations || []).map((c: any) => ({
-            id: c.citation_id || `cite_${Date.now()}`,
-            filename: c.document_id || "sample_resume_ai_engineer.txt",
-            section: c.section || "Experience",
-            page: c.page || 1,
-            excerpt: c.excerpt,
-            confidence: c.confidence || 0.95,
-          })),
-          isVerified: true,
-        };
-        setMessages((prev) => [...prev, assistantMsg]);
-        setIsProcessing(false);
-        return;
-      }
-    } catch (e) {
-      // Graceful fallback to client-side grounded intelligence engine
-    }
-
-    setTimeout(() => {
-      const resp = generateGroundedResponse(userText);
-      const assistantMsg: AgentChatMessage = {
-        id: `ast_${Date.now()}`,
-        role: "assistant",
-        content: resp.content,
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        stages: resp.stages,
-        citations: resp.citations,
-        isVerified: true,
-      };
-
-      setMessages((prev) => [...prev, assistantMsg]);
+          isVerified: false,
+        },
+      ]);
+    } finally {
       setIsProcessing(false);
-    }, 600);
+    }
   };
 
   return (
-    <div className="h-[calc(100vh-4rem)] flex overflow-hidden bg-background">
-      {/* Central Conversation Column */}
-      <div className="flex-1 flex flex-col justify-between bg-surface border-r border-border">
-        {/* Messages Scroll Area */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex gap-3 max-w-3xl ${msg.role === "user" ? "ml-auto flex-row-reverse" : ""}`}
-            >
-              <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${msg.role === "user"
-                  ? "bg-primary text-white"
-                  : "bg-selected text-secondary border border-secondary/20"
-                  }`}
-              >
-                {msg.role === "user" ? "YOU" : "TV"}
+    <div className="flex flex-col h-full bg-background overflow-hidden">
+      {/* VISIBLE CONTEXT PANEL */}
+      <div className="bg-surface border-b border-border p-4 shrink-0 shadow-xs">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-selected flex items-center justify-center text-primary font-bold">
+              <Database className="w-4 h-4 text-secondary" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-text-primary">
+                  Context: {activeWorkspace?.name || "Default Workspace"}
+                </span>
+                <span className="w-1.5 h-1.5 rounded-full bg-success"></span>
+                <span className="text-[11px] text-text-muted">
+                  {workspaceDocs.length} document{workspaceDocs.length === 1 ? "" : "s"} indexed
+                </span>
               </div>
-
-              <div className="space-y-3 flex-1">
-                <div
-                  className={`p-4 rounded-lg text-xs leading-relaxed ${
-                    msg.role === "user"
-                      ? "bg-primary text-white"
-                      : "bg-surface border border-border text-text-primary shadow-xs"
-                  }`}
-                >
-                  {msg.role === "user" ? (
-                    <div className="whitespace-pre-line font-sans">{msg.content}</div>
-                  ) : (
-                    <MarkdownRenderer content={msg.content} />
-                  )}
-                </div>
-
-                {/* Execution Stages Badge (Assistant Only) */}
-                {msg.stages && (
-                  <div className="p-3 bg-surface border border-border rounded-lg text-[11px] space-y-1.5 shadow-xs">
-                    <div className="font-semibold text-text-secondary flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5 text-secondary" />
-                      <span>Agentic Execution Pipeline</span>
-                    </div>
-                    <div className="space-y-1">
-                      {msg.stages.map((stg, i) => (
-                        <div key={i} className="flex items-center gap-2 text-text-muted">
-                          <CheckCircle2 className="w-3 h-3 text-success shrink-0" />
-                          <span>{stg}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Citations Block */}
-                {msg.citations && msg.citations.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {msg.citations.map((cite) => (
-                      <button
-                        key={cite.id}
-                        onClick={() => setSelectedCitation(cite)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-selected text-secondary text-[11px] font-medium border border-secondary/20 hover:bg-secondary hover:text-white transition-colors"
-                      >
-                        <ShieldCheck className="w-3 h-3 text-success" />
-                        <span>Source Citation: {cite.section} ({(cite.confidence * 100).toFixed(0)}%)</span>
-                      </button>
-                    ))}
-                  </div>
+              <div className="text-[11px] text-text-secondary flex items-center gap-2 truncate">
+                {activeAnalysis ? (
+                  <span>
+                    Linked Analysis: <strong>{activeAnalysis.jobTitle}</strong> ({activeAnalysis.results?.length || 0} candidates)
+                  </span>
+                ) : (
+                  <span>General Document Intelligence • Grounded hybrid retrieval active</span>
                 )}
               </div>
             </div>
-          ))}
-
-          {isProcessing && (
-            <div className="flex items-center gap-3 text-xs text-text-muted p-4 bg-surface-muted rounded-lg max-w-sm animate-pulse">
-              <Clock className="w-4 h-4 text-secondary animate-spin" />
-              <span>Retrieving evidence and verifying citations...</span>
-            </div>
-          )}
-        </div>
-
-        {/* Input Bar & Sample Prompts */}
-        <div className="p-4 border-t border-border bg-surface space-y-3">
-          {/* Sample prompt pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-[11px]">
-            <span className="text-text-muted font-medium shrink-0">Try asking:</span>
-            {samplePrompts.map((p, i) => (
-              <button
-                key={i}
-                onClick={() => setInputQuery(p)}
-                className="px-2.5 py-1 bg-surface-muted hover:bg-selected text-text-secondary hover:text-secondary rounded-full border border-border whitespace-nowrap transition-colors"
-              >
-                {p}
-              </button>
-            ))}
           </div>
 
           <div className="flex items-center gap-2">
-            <input
-              type="text"
-              value={inputQuery}
-              onChange={(e) => setInputQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
-              placeholder="Ask a question about documented qualifications, gaps, or interview prep..."
-              className="flex-1 px-4 py-2.5 bg-surface-muted border border-border rounded-lg text-xs text-text-primary focus:outline-none focus:border-secondary"
-            />
             <button
-              onClick={handleSend}
-              disabled={isProcessing || !inputQuery.trim()}
-              className="p-2.5 bg-primary hover:bg-primary-hover disabled:bg-primary/50 text-white rounded-lg transition-colors flex items-center justify-center shrink-0"
+              onClick={handleStartNewChat}
+              className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-surface text-text-primary border border-border rounded-lg text-xs font-semibold transition-colors"
             >
-              <Send className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5 text-primary" />
+              <span>New Thread</span>
+            </button>
+
+            <button
+              onClick={() => setIsContextCollapsed(!isContextCollapsed)}
+              className="p-1.5 text-text-muted hover:text-text-primary rounded-lg"
+              title="Toggle Context Details"
+            >
+              {isContextCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
             </button>
           </div>
         </div>
+
+        {/* Expandable Document Context Details */}
+        {!isContextCollapsed && (
+          <div className="mt-3 pt-3 border-t border-border grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-2 bg-surface-muted/40 rounded border border-border">
+              <span className="text-text-muted text-[10px] uppercase font-bold block">Authorized Resumes</span>
+              <span className="font-semibold text-text-primary truncate block">
+                {workspaceDocs.filter((d) => d.file_type === "pdf" || d.file_type === "docx").length > 0
+                  ? workspaceDocs.filter((d) => d.file_type === "pdf" || d.file_type === "docx").map((d) => d.filename).join(", ")
+                  : "No resumes uploaded in workspace"}
+              </span>
+            </div>
+
+            <div className="p-2 bg-surface-muted/40 rounded border border-border">
+              <span className="text-text-muted text-[10px] uppercase font-bold block">Active Role Target</span>
+              <span className="font-semibold text-text-primary truncate block">
+                {activeAnalysis?.jobTitle || "Configured via Resume Intelligence"}
+              </span>
+            </div>
+
+            <div className="p-2 bg-surface-muted/40 rounded border border-border">
+              <span className="text-text-muted text-[10px] uppercase font-bold block">Verification Standard</span>
+              <span className="font-semibold text-success flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5" /> Deterministic Substring Grounding
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Right Column: Citation Inspector */}
-      <div className="w-80 bg-surface-muted p-6 border-l border-border hidden lg:flex flex-col justify-between space-y-4">
-        <div>
-          <div className="flex items-center gap-2 mb-4">
-            <ShieldCheck className="w-5 h-5 text-success" />
-            <h3 className="text-sm font-bold text-text-primary">Citation Inspector</h3>
+      {/* Main Conversation & Sidebar Layout */}
+      <div className="flex-1 flex overflow-hidden">
+        {/* Threads Sidebar */}
+        {conversations.length > 1 && (
+          <div className="w-56 border-r border-border bg-surface-muted/20 p-3 overflow-y-auto hidden md:block shrink-0 space-y-1">
+            <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider px-2 py-1">
+              Conversations
+            </div>
+            {conversations.map((conv) => (
+              <button
+                key={conv.id}
+                onClick={() => {
+                  setActiveConvId(conv.id);
+                  loadMessages(conv.id);
+                }}
+                className={`w-full text-left p-2 rounded-lg text-xs truncate flex items-center gap-2 transition-colors ${
+                  activeConvId === conv.id
+                    ? "bg-selected text-primary font-bold border border-border"
+                    : "text-text-secondary hover:bg-surface-muted hover:text-text-primary"
+                }`}
+              >
+                <MessageSquare className="w-3.5 h-3.5 shrink-0 text-text-muted" />
+                <span className="truncate">{conv.title}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Chat Stream Area */}
+        <div className="flex-1 flex flex-col h-full overflow-hidden">
+          <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            {messages.map((msg) => (
+              <div
+                key={msg.id}
+                className={`flex gap-4 max-w-4xl mx-auto ${
+                  msg.role === "user" ? "flex-row-reverse" : "flex-row"
+                }`}
+              >
+                {/* Avatar */}
+                <div
+                  className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
+                    msg.role === "user"
+                      ? "bg-primary text-white"
+                      : "bg-surface-muted border border-border text-primary"
+                  }`}
+                >
+                  {msg.role === "user" ? "YOU" : "TV"}
+                </div>
+
+                {/* Message Body */}
+                <div
+                  className={`flex-1 rounded-xl p-5 border shadow-2xs space-y-3 ${
+                    msg.role === "user"
+                      ? "bg-primary text-white border-primary"
+                      : "bg-surface text-text-primary border-border"
+                  }`}
+                >
+                  {/* Rich Rendered Content */}
+                  <div className={`text-xs ${msg.role === "user" ? "text-white" : "text-text-primary"}`}>
+                    <MarkdownRenderer content={msg.content} />
+                  </div>
+
+                  {/* Agentic Execution Stages (Only for Assistant messages) */}
+                  {msg.stages && msg.stages.length > 0 && (
+                    <div className="p-3 bg-surface-muted/50 rounded-lg border border-border space-y-1.5 text-[11px]">
+                      <div className="font-bold text-text-secondary flex items-center gap-1.5">
+                        <Sparkles className="w-3.5 h-3.5 text-secondary" />
+                        <span>Agentic Execution Pipeline</span>
+                      </div>
+                      <div className="space-y-1 text-text-muted">
+                        {msg.stages.map((stage, sIdx) => (
+                          <div key={sIdx} className="flex items-center gap-1.5">
+                            <CheckCircle2 className="w-3 h-3 text-success shrink-0" />
+                            <span>{stage}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Verified Citations List */}
+                  {msg.citations && msg.citations.length > 0 && (
+                    <div className="pt-2 border-t border-border flex flex-wrap gap-2">
+                      {msg.citations.map((c, cIdx) => (
+                        <button
+                          key={cIdx}
+                          onClick={() => setSelectedCitation(c)}
+                          className="flex items-center gap-1.5 px-2.5 py-1 bg-surface-muted hover:bg-selected border border-border rounded text-[11px] text-secondary font-medium transition-colors"
+                        >
+                          <ShieldCheck className="w-3 h-3 text-success" />
+                          <span>
+                            Source Citation: {c.section} ({(c.confidence * 100).toFixed(0)}%)
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Timestamp & Verification Indicator */}
+                  <div
+                    className={`text-[10px] flex items-center justify-between ${
+                      msg.role === "user" ? "text-white/70" : "text-text-muted"
+                    }`}
+                  >
+                    <span>{msg.timestamp}</span>
+                    {msg.isVerified && msg.role !== "user" && (
+                      <span className="flex items-center gap-1 text-success font-semibold">
+                        <ShieldCheck className="w-3 h-3" /> Factual Substring Grounding
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+
+            {isProcessing && (
+              <div className="flex gap-4 max-w-4xl mx-auto">
+                <div className="w-8 h-8 rounded-full bg-surface-muted border border-border flex items-center justify-center text-xs font-bold text-primary">
+                  TV
+                </div>
+                <div className="p-4 bg-surface rounded-xl border border-border shadow-xs flex items-center gap-3 text-xs text-text-secondary">
+                  <Clock className="w-4 h-4 animate-spin text-secondary" />
+                  <span>Retrieving authorized chunks and validating citation offsets...</span>
+                </div>
+              </div>
+            )}
+
+            <div ref={messagesEndRef} />
           </div>
 
-          {selectedCitation ? (
-            <div className="bg-surface p-4 rounded-lg border border-border shadow-xs space-y-3 text-xs">
-              <div className="space-y-1">
-                <div className="text-[10px] uppercase font-bold text-text-muted">Document Provenance</div>
-                <div className="font-semibold text-text-primary truncate">{selectedCitation.filename}</div>
-                <div className="text-text-secondary text-[11px]">Section: {selectedCitation.section}</div>
+          {/* Prompt Suggestions (Pills) */}
+          {messages.length <= 3 && (
+            <div className="px-6 py-2 border-t border-border bg-surface-muted/30">
+              <div className="max-w-4xl mx-auto">
+                <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-2">
+                  Suggested Evidence Questions
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {samplePrompts.map((p, pIdx) => (
+                    <button
+                      key={pIdx}
+                      onClick={() => handleSendMessage(p)}
+                      className="text-xs px-3 py-1.5 bg-surface hover:bg-surface-muted text-text-primary border border-border rounded-lg shadow-2xs transition-colors text-left"
+                    >
+                      {p}
+                    </button>
+                  ))}
+                </div>
               </div>
-
-              <div className="space-y-1">
-                <div className="text-[10px] uppercase font-bold text-text-muted">Verified Source Excerpt</div>
-                <p className="p-2.5 bg-surface-muted rounded border border-border text-text-primary text-[11px] font-mono leading-relaxed">
-                  "{selectedCitation.excerpt}"
-                </p>
-              </div>
-
-              <div className="flex items-center justify-between pt-2 border-t border-border text-[11px]">
-                <span className="text-text-muted">Grounding Confidence:</span>
-                <span className="font-bold text-success">{(selectedCitation.confidence * 100).toFixed(0)}%</span>
-              </div>
-            </div>
-          ) : (
-            <div className="text-center p-8 text-text-muted text-xs border border-dashed border-border rounded-lg bg-surface">
-              <FileText className="w-8 h-8 text-text-muted mx-auto mb-2 opacity-50" />
-              Click any citation pill in the chat to inspect its exact verified document offset and confidence.
             </div>
           )}
-        </div>
 
-        <div className="p-3 bg-surface rounded border border-border text-[11px] text-text-secondary space-y-1">
-          <div className="font-semibold text-text-primary">Citation Invariant:</div>
-          <p className="text-[10px] text-text-muted">
-            TalentVerity enforces strict deterministic substring verification against authorized documents. No citation can be generated without document provenance.
-          </p>
+          {/* Input Box Footer */}
+          <div className="p-4 bg-surface border-t border-border shrink-0">
+            <div className="max-w-4xl mx-auto flex gap-3">
+              <input
+                type="text"
+                value={inputQuery}
+                onChange={(e) => setInputQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSendMessage()}
+                placeholder="Ask any question grounded in your authorized resumes and job specifications..."
+                className="flex-1 text-xs p-3 bg-surface border border-border rounded-lg text-text-primary focus:ring-1 focus:ring-primary focus:border-primary outline-none"
+              />
+              <button
+                onClick={() => handleSendMessage()}
+                disabled={isProcessing || !inputQuery.trim()}
+                className="px-4 py-3 bg-primary hover:bg-primary-hover text-white rounded-lg font-bold text-xs shadow-xs disabled:opacity-50 transition-colors flex items-center gap-2"
+              >
+                <span>Ask</span>
+                <Send className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
+
+      {/* Citation Inspection Drawer */}
+      {selectedCitation && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4">
+          <div className="bg-surface rounded-xl border border-border shadow-2xl max-w-lg w-full p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-success" />
+                <h3 className="text-sm font-bold text-text-primary">Grounded Citation Verification</h3>
+              </div>
+              <button
+                onClick={() => setSelectedCitation(null)}
+                className="text-xs text-text-muted hover:text-text-primary font-bold px-2 py-1"
+              >
+                ✕ Close
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <span className="text-text-muted block text-[10px] uppercase font-bold">Document Source Section</span>
+                <span className="font-semibold text-text-primary">{selectedCitation.section}</span>
+              </div>
+
+              <div>
+                <span className="text-text-muted block text-[10px] uppercase font-bold">Verbatim Source Excerpt</span>
+                <blockquote className="p-3 bg-surface-muted rounded border-l-4 border-secondary font-mono text-[11px] text-text-primary mt-1">
+                  "{selectedCitation.excerpt}"
+                </blockquote>
+              </div>
+
+              <div className="flex items-center justify-between pt-2 border-t border-border">
+                <span className="text-text-muted">Citation Confidence</span>
+                <span className="font-bold text-secondary">
+                  {(selectedCitation.confidence * 100).toFixed(0)}% Substring Grounded
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { NavigationTab } from "../../types";
-import { Sparkles, Database, ShieldCheck, LogIn, LogOut, User, ChevronDown } from "lucide-react";
+import { Sparkles, Database, ShieldCheck, LogIn, LogOut, User, ChevronDown, BookOpen } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { AuthModal } from "../auth/AuthModal";
 
@@ -32,6 +32,7 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onSelectTab }) => {
     analytics: { title: "Market Analytics", subtitle: "Sample-based skill demand, distributions, and trends" },
     evaluation: { title: "AI Evaluation Dashboard", subtitle: "Reproducible RAG benchmarks, precision, and latency metrics" },
     reports: { title: "Reporting Engine", subtitle: "Exportable compliance, audit, and career reports" },
+    guide: { title: "Documentation & User Guide", subtitle: "Interactive onboarding, module walkthroughs, and troubleshooting" },
     settings: { title: "Platform Settings", subtitle: "Workspace configuration and account settings" },
   };
 
@@ -85,6 +86,16 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onSelectTab }) => {
               </div>
             )}
           </div>
+
+          {/* Action: Help & Guide */}
+          <button
+            onClick={() => onSelectTab("guide")}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-muted hover:bg-surface text-text-primary border border-border rounded-lg text-xs font-semibold transition-colors"
+            title="Open User Guide & Onboarding"
+          >
+            <BookOpen className="w-3.5 h-3.5 text-secondary" />
+            <span className="hidden sm:inline">Guide</span>
+          </button>
 
           {/* Action: Open Agent */}
           <button
