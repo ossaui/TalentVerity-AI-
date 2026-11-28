@@ -7,6 +7,7 @@
 
 - **Original Product Name**: HireSense-AI ("Intelligent resume screening and candidate ranking")
 - **Upgraded Product Name**: TalentVerity AI ("Intelligence, verified.")
+- **GitHub Repository**: `https://github.com/ossaui/TalentVerity-AI-.git` (formerly `https://github.com/ossaui/HireSense-AI.git`)
 - **Commercial Agent Skill**: TalentVerity Pro
 - **Product Category**: Agentic Hybrid RAG Talent & Career Intelligence Platform
 - **Brand Personality**: Precise, trustworthy, professional, intelligent, and understated.

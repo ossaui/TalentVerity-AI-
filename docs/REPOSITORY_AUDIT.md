@@ -19,7 +19,7 @@ The existing application is a functional prototype combining:
 ## 2. Repository Layout & Structural Verification
 
 ### 2.1 Nested Directory Structure
-- The remote repository is hosted at `https://github.com/ossaui/HireSense-AI.git`.
+- The remote repository is hosted at `https://github.com/ossaui/TalentVerity-AI-.git` (renamed from `https://github.com/ossaui/HireSense-AI.git`).
 - The active feature branch is `feature/hiresense-v2-agentic-rag`.
 - The application code was historically committed inside a nested subdirectory `HireSense-AI/` rather than the repository root.
 - Root files include: `LICENSE`, `README.md`, `assests/demo.gif`, `docs/HIRE_SENSE_V2_AGENTIC_RAG_PLAN.md`.

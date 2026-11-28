@@ -2,7 +2,8 @@
 *Formerly HireSense-AI*
 
 > **Tagline**: *Intelligence, verified.*  
-> **Version**: `2.0.0` | **Status**: Production-Quality Architecture Verified
+> **Version**: `2.0.0` | **Status**: Production-Quality Architecture Verified  
+> **Repository**: [https://github.com/ossaui/TalentVerity-AI-](https://github.com/ossaui/TalentVerity-AI-)
 
 ---
 
