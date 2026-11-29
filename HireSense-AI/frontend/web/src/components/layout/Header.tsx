@@ -44,7 +44,13 @@ export const Header: React.FC<HeaderProps> = ({ currentTab, onSelectTab }) => {
         {/* Title & Breadcrumbs */}
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-text-muted uppercase tracking-wider">TalentVerity</span>
+            <button
+              onClick={() => onSelectTab("landing")}
+              className="text-xs font-medium text-text-muted hover:text-primary uppercase tracking-wider transition-colors cursor-pointer"
+              title="Return to Landing Page"
+            >
+              TalentVerity
+            </button>
             <span className="text-xs text-text-muted">/</span>
             <h1 className="text-base font-semibold text-text-primary tracking-tight">{currentInfo.title}</h1>
           </div>

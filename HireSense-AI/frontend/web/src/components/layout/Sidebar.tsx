@@ -15,6 +15,7 @@ import {
   ChevronRight,
   ShieldCheck,
   BookOpen,
+  Home,
 } from "lucide-react";
 import { NavigationTab } from "../../types";
 
@@ -53,6 +54,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       title: "SYSTEM",
       items: [
+        { id: "landing" as NavigationTab, label: "Product Landing", icon: Home },
         { id: "evaluation" as NavigationTab, label: "AI Evaluation", icon: CheckCircle2 },
         { id: "reports" as NavigationTab, label: "Reports", icon: FileDown },
         { id: "guide" as NavigationTab, label: "Help & Guide", icon: BookOpen },
