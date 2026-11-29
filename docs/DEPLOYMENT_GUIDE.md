@@ -49,7 +49,7 @@ cp HireSense-AI/.env.example HireSense-AI/.env
 | `JWT_SECRET_KEY` | High-entropy secret for signing session JWTs (minimum 32 bytes) | `e.g. openssl rand -hex 32` |
 | `JWT_ALGORITHM` | Algorithm used for JWT signatures | `HS256` |
 | `JWT_ACCESS_TOKEN_EXPIRE_MINUTES` | Session validity duration | `1440` (24 hours) |
-| `ALLOWED_ORIGINS` | Comma-separated list of allowed frontend origins for CORS | `https://app.talentverity.ai,https://talentverity.ai` |
+| `BACKEND_CORS_ORIGINS` | Comma-separated list of allowed frontend origins for CORS | `https://app.talentverity.ai,https://talentverity.ai` |
 | `UPLOAD_DIR` | Filesystem path for staging uploaded documents | `/var/lib/talentverity/uploads` |
 | `MAX_UPLOAD_SIZE_BYTES` | Maximum single-file upload size (bytes) | `15728640` (15 MB) |
 
@@ -199,10 +199,59 @@ sudo apt-get install -y python3-pip python3-venv libpq-dev postgresql postgresql
 
 ## 5. Cloud Platform Deployments
 
-### 5.1 Render / Railway
-- **Web Service**: Deploy the Dockerfile directly.
-- **Environment Variables**: Populate `DATABASE_URL` with the managed PostgreSQL service URL and provide a generated `JWT_SECRET_KEY`.
-- **Health Check Path**: `/api/v2/health`
+### 5.1 Render (backend, Docker)
+
+The repository ships a Blueprint (`render.yaml` at the repo root) that provisions the FastAPI web service and a managed PostgreSQL instance together.
+
+#### One-click Blueprint deploy
+
+1. Push this repository to GitHub (Render builds from the remote, not your local folder).
+2. In the Render Dashboard choose **New → Blueprint**, select the repository, and apply.
+3. Render creates:
+   - **Web Service** `talentverity-api` — Docker runtime, `rootDir: HireSense-AI`, health check `/api/v2/health`, plan `free` (512 MB).
+   - **PostgreSQL** `talentverity-db` — `DATABASE_URL` is injected into the web service automatically.
+   - `JWT_SECRET_KEY` — generated and stored by Render (never committed).
+4. After the first deploy succeeds, open the service's **Environment** tab and set `BACKEND_CORS_ORIGINS` to your frontend origin, e.g. `https://talentverity.netlify.app`. Render redeploys on save.
+
+#### Manual deploy (no Blueprint)
+
+| Setting | Value |
+| :--- | :--- |
+| Environment / Language | **Docker** |
+| Root Directory | `HireSense-AI` |
+| Dockerfile Path | `./Dockerfile` (relative to the root directory) |
+| Health Check Path | `/api/v2/health` |
+| Instance type | `Free` to trial, `Starter` (2 GB) for real traffic |
+
+Then set these environment variables:
+
+| Variable | Value |
+| :--- | :--- |
+| `ENVIRONMENT` | `production` |
+| `DATABASE_URL` | Render PostgreSQL **Internal Database URL** |
+| `JWT_SECRET_KEY` | `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `BACKEND_CORS_ORIGINS` | Your frontend origin(s), comma-separated |
+| `USE_SENTENCE_TRANSFORMERS` | `false` |
+| `LLM_PROVIDER` | `template` |
+
+Notes specific to Render:
+
+- **Port binding**: the container binds `0.0.0.0` on `$PORT` (Render's default is `10000`); the `Dockerfile` `CMD` handles this, so do not override it with `--port 8000`.
+- **Database**: do not leave `DATABASE_URL` on SQLite. Render's filesystem is ephemeral, so accounts, uploads, and analyses are wiped on every deploy/restart. Attach the PostgreSQL instance and use its internal URL. `postgres://` and `postgresql://` URLs are normalized to the `psycopg2` driver automatically.
+- **Tables** are created on startup (`Base.metadata.create_all`); no separate migration step is required.
+- **Memory**: free instances have 512 MB. Large PDF batches plus scikit-learn/PDF libraries can approach that limit; use the Starter plan for production workloads.
+- **Cold starts**: free web services spin down after ~15 minutes of inactivity, and free PostgreSQL instances expire after 30 days unless upgraded.
+
+#### Verify the deployment
+
+```bash
+curl -s https://<your-service>.onrender.com/api/v2/health
+curl -s -X POST https://<your-service>.onrender.com/api/v2/auth/signup \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"SecurePassword123!","full_name":"Admin User"}'
+```
+
+Swagger UI is served at `https://<your-service>.onrender.com/docs`.
 
 ### 5.2 Vercel / Netlify (Frontend)
 - Set root directory to `HireSense-AI/frontend/web`.

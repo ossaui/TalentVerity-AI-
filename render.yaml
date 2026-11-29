@@ -1,0 +1,36 @@
+# Render Blueprint for the TalentVerity AI FastAPI backend.
+# Deploy: Render Dashboard -> New -> Blueprint -> select this repository.
+# The React frontend is a separate static deploy (Netlify/Vercel or a Render Static Site).
+services:
+  - type: web
+    name: talentverity-api
+    runtime: docker
+    plan: free
+    region: oregon
+    rootDir: HireSense-AI
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v2/health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      # Render generates and stores a strong value; it is never committed here.
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: talentverity-db
+          property: connectionString
+      # Set this after the first deploy once you know the frontend origin,
+      # e.g. https://talentverity.netlify.app
+      - key: BACKEND_CORS_ORIGINS
+        sync: false
+      - key: USE_SENTENCE_TRANSFORMERS
+        value: "false"
+      - key: LLM_PROVIDER
+        value: template
+
+databases:
+  - name: talentverity-db
+    plan: free
+    databaseName: talentverity
+    user: talentverity

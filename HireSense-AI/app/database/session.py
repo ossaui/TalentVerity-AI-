@@ -15,14 +15,40 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, futu
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
     _migrate_sqlite()
-    _ensure_default_workspace()
+    if _ensure_default_workspace():
+        _sync_user_id_sequence()
 
 
-def _ensure_default_workspace() -> None:
-    """Ensure User(id=1) and Workspace(id='default') exist for unauthenticated guest workflows."""
+def _sync_user_id_sequence() -> None:
+    """Advance the users.id sequence past the seeded guest row (PostgreSQL only).
+
+    The guest user is inserted with an explicit id, which does not advance the
+    SERIAL/IDENTITY sequence. Without this, the first real signup would try to
+    reuse id=1 and fail with a duplicate primary key error on PostgreSQL.
+    """
+    from sqlalchemy import text
+
+    if engine.dialect.name != "postgresql":
+        return
+
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "SELECT setval(pg_get_serial_sequence('users', 'id'), "
+                "COALESCE((SELECT MAX(id) FROM users), 1))"
+            )
+        )
+
+
+def _ensure_default_workspace() -> bool:
+    """Ensure User(id=1) and Workspace(id='default') exist for unauthenticated guest workflows.
+
+    Returns True when the guest user row was just created.
+    """
     from sqlalchemy import select
     from app.models.database_models import User, Workspace, utc_now
 
+    created_user = False
     try:
         with SessionLocal() as db:
             user1 = db.scalar(select(User).where(User.id == 1))
@@ -37,6 +63,7 @@ def _ensure_default_workspace() -> None:
                 )
                 db.add(user1)
                 db.flush()
+                created_user = True
 
             ws_default = db.scalar(select(Workspace).where(Workspace.id == "default"))
             if not ws_default:
@@ -51,6 +78,8 @@ def _ensure_default_workspace() -> None:
             db.commit()
     except Exception:
         pass
+
+    return created_user
 
 
 def _migrate_sqlite() -> None:
